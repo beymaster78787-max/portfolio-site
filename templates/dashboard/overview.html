@@ -1,0 +1,24 @@
+{% extends 'dashboard/base_portal.html' %}
+{% block content %}
+  <div class="space-y-8">
+    <h1 class="font-serif text-3xl font-semibold">Overview</h1>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
+        <p class="text-xs text-zinc-400">Projects</p>
+        <p class="mt-2 text-3xl font-semibold">{{ project_count }}</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
+        <p class="text-xs text-zinc-400">Skills</p>
+        <p class="mt-2 text-3xl font-semibold">{{ skill_count }}</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
+        <p class="text-xs text-zinc-400">Services</p>
+        <p class="mt-2 text-3xl font-semibold">{{ service_count }}</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
+        <p class="text-xs text-zinc-400">Unread Messages</p>
+        <p class="mt-2 text-3xl font-semibold text-amber-400">{{ unread_count }}</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

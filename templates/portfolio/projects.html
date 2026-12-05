@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects — Portfolio{% endblock %}
+
+{% block content %}
+  <div class="space-y-10">
+
+    <!-- Header & Folder Filter Buttons -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="font-serif text-4xl font-semibold">Projects</h1>
+        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Filter my work by folder.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs font-medium">
+        <button
+          hx-get="{% url 'portfolio:projects' %}?folder=all"
+          hx-target="#project-grid"
+          hx-push-url="true"
+          class="rounded-full px-4 py-1.5 transition {% if selected_folder == 'all' %}bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950{% else %}border border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white{% endif %}">
+          All
+        </button>
+
+        {% for folder in folders %}
+          <button
+            hx-get="{% url 'portfolio:projects' %}?folder={{ folder.slug }}"
+            hx-target="#project-grid"
+            hx-push-url="true"
+            class="rounded-full px-4 py-1.5 transition {% if selected_folder == folder.slug %}bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950{% else %}border border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white{% endif %}">
+            {{ folder.name }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- HTMX Target Container -->
+    <div id="project-grid">
+      {% include 'portfolio/partials/project_list.html' %}
+    </div>
+
+  </div>
+{% endblock %}

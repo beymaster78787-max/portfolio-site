@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if profile %}{{ profile.full_name }} — Portfolio{% else %}Hari. — Portfolio{% endif %}
+{% endblock %}
+
+{% block content %}
+
+  <!-- 1. Motion-to-Normal Intro Overlay (Plays once per browser session) -->
+  <div id="motion-intro" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0e0f12] text-zinc-100 transition-opacity duration-700">
+    <div class="text-center space-y-2 animate-pulse">
+      <p class="font-serif text-5xl sm:text-7xl font-semibold tracking-tight text-amber-400">
+        {% if profile %}{{ profile.motion_intro_name }}{% else %}Hari.{% endif %}
+      </p>
+      <p class="text-xs uppercase tracking-[0.25em] text-zinc-400">
+        {% if profile %}{{ profile.headline }}{% else %}Welcome{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="space-y-24">
+
+    <!-- 2. Hero Section -->
+    <section class="space-y-6">
+      {% if profile %}
+        <p class="text-sm font-medium text-amber-600 dark:text-amber-400">{{ profile.headline }}</p>
+        <h1 class="font-serif text-4xl font-semibold tracking-tight sm:text-6xl leading-[1.1]">
+          {{ profile.full_name }}
+        </h1>
+        <p class="max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {{ profile.bio }}
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="{% url 'portfolio:projects' %}" class="rounded-xl bg-zinc-900 dark:bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white dark:text-zinc-950 hover:opacity-90 transition">
+            See my work
+          </a>
+          <a href="#about" class="rounded-xl border border-zinc-300 dark:border-white/15 px-5 py-2.5 text-sm font-semibold hover:bg-zinc-200/50 dark:hover:bg-white/5 transition">
+            About me
+          </a>
+          <a href="{% url 'portfolio:contact' %}" class="rounded-xl border border-zinc-300 dark:border-white/15 px-5 py-2.5 text-sm font-semibold hover:bg-zinc-200/50 dark:hover:bg-white/5 transition">
+            Get in touch
+          </a>
+        </div>
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 p-8 text-center text-sm text-zinc-500">
+          No profile added yet. Log into your <a href="/admin/" class="text-amber-500 underline">Admin Panel</a> to add your profile details.
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 3. About & Quick Facts -->
+    {% if profile %}
+    <section id="about" class="grid grid-cols-1 gap-8 md:grid-cols-3 items-start">
+      <div class="aspect-square overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#14161a] flex items-center justify-center">
+        {% if profile.profile_image %}
+          <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}" class="h-full w-full object-cover" />
+        {% else %}
+          <span class="text-xs text-zinc-500">Your photo goes here</span>
+        {% endif %}
+      </div>
+
+      <div class="md:col-span-2 space-y-6">
+        <h2 class="font-serif text-3xl font-semibold">About me</h2>
+        <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {{ profile.bio }}
+        </p>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-zinc-200 dark:border-white/10 pt-6">
+          <div>
+            <p class="text-xs text-zinc-500">Email</p>
+            <a href="mailto:{{ profile.email }}" class="mt-1 block text-sm font-semibold hover:text-amber-500 truncate">{{ profile.email }}</a>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-500">GitHub</p>
+            {% if profile.github_username %}
+              <a href="https://github.com/{{ profile.github_username }}" target="_blank" class="mt-1 block text-sm font-semibold hover:text-amber-500">@{{ profile.github_username }}</a>
+            {% else %}
+              <p class="mt-1 text-sm text-zinc-500">Not set</p>
+            {% endif %}
+          </div>
+          <div>
+            <p class="text-xs text-zinc-500">Status</p>
+            <p class="mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">Open to freelance</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- 4. What I work with (Dynamic Skills) -->
+    <section class="space-y-6">
+      <div>
+        <h2 class="font-serif text-3xl font-semibold">What I work with</h2>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Tools and technologies I use.</p>
+      </div>
+
+      {% if skills %}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {% for skill in skills %}
+            <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                {{ skill.name|slice:":2" }}
+              </span>
+              <h3 class="mt-3 font-semibold">{{ skill.name }}</h3>
+              <p class="mt-1 text-xs text-zinc-500">{{ skill.get_category_display }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 p-8 text-center text-sm text-zinc-500">
+          No skills added yet. Upload them from your dashboard.
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 5. Selected Work (Dynamic Featured Projects) -->
+    <section class="space-y-6">
+      <div class="flex items-end justify-between">
+        <div>
+          <h2 class="font-serif text-3xl font-semibold">Selected work</h2>
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Featured projects from my portfolio.</p>
+        </div>
+        <a href="{% url 'portfolio:projects' %}" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+          All projects →
+        </a>
+      </div>
+
+      {% if featured_projects %}
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {% for project in featured_projects %}
+            <article class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-6 flex flex-col justify-between space-y-4">
+              <div>
+                {% if project.folder %}
+                  <p class="text-xs font-medium text-amber-600 dark:text-amber-400">{{ project.folder.name }}</p>
+                {% endif %}
+                <h3 class="mt-2 font-serif text-xl font-semibold">{{ project.title }}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{{ project.short_description }}</p>
+              </div>
+              <div class="space-y-3 border-t border-zinc-200 dark:border-white/10 pt-4">
+                <p class="text-[11px] text-zinc-500">{{ project.tech_stack }}</p>
+                <div class="flex gap-4 text-xs font-semibold">
+                  {% if project.live_url %}
+                    <a href="{{ project.live_url }}" target="_blank" class="hover:text-amber-500">Live Demo →</a>
+                  {% endif %}
+                  {% if project.github_url %}
+                    <a href="{{ project.github_url }}" target="_blank" class="hover:text-amber-500">GitHub →</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 p-8 text-center text-sm text-zinc-500">
+          No featured projects yet. Mark a project as "Featured" in your dashboard.
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 6. How a project goes (4-Step Workflow) -->
+    <section class="space-y-6">
+      <h2 class="font-serif text-3xl font-semibold">How a project goes</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
+          <span class="font-serif text-2xl font-semibold text-amber-600 dark:text-amber-400">1</span>
+          <h3 class="mt-2 font-semibold text-sm">We talk</h3>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">You describe the problem, the audience and your goals.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
+          <span class="font-serif text-2xl font-semibold text-amber-600 dark:text-amber-400">2</span>
+          <h3 class="mt-2 font-semibold text-sm">I sketch</h3>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">You see the layout and agree on it before I build.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
+          <span class="font-serif text-2xl font-semibold text-amber-600 dark:text-amber-400">3</span>
+          <h3 class="mt-2 font-semibold text-sm">I build</h3>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">You get a working link to try and comment on.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
+          <span class="font-serif text-2xl font-semibold text-amber-600 dark:text-amber-400">4</span>
+          <h3 class="mt-2 font-semibold text-sm">We launch</h3>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">The site goes live and I show you how to update it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. On GitHub -->
+    {% if profile and profile.github_username %}
+    <section class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl font-semibold">On GitHub</h2>
+        <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Code repositories and open-source activity for @{{ profile.github_username }}.</p>
+      </div>
+      <a href="https://github.com/{{ profile.github_username }}" target="_blank" class="rounded-xl border border-zinc-300 dark:border-white/15 px-4 py-2 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-white/5 transition">
+        View GitHub Profile →
+      </a>
+    </section>
+    {% endif %}
+
+    <!-- 8. Have something in mind? (Quick Contact Form) -->
+    <section id="contact" class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div class="space-y-2">
+          <h2 class="font-serif text-3xl font-semibold">Have something in mind?</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">Tell me what you need. Messages go straight to my private dashboard.</p>
+          <div id="home-contact-response" class="pt-2"></div>
+        </div>
+
+        <form
+          method="POST"
+          hx-post="{% url 'portfolio:contact' %}"
+          hx-target="#home-contact-response"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful) this.reset()"
+          class="space-y-4">
+          {% csrf_token %}
+          <input type="text" name="name" required placeholder="Name"
+                 class="w-full rounded-xl border border-zinc-300 dark:border-white/10 bg-transparent px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input type="email" name="email" required placeholder="Email"
+                 class="w-full rounded-xl border border-zinc-300 dark:border-white/10 bg-transparent px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <select name="service_interest"
+                  class="w-full rounded-xl border border-zinc-300 dark:border-white/10 bg-[#faf9f5] dark:bg-[#0e0f12] px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none">
+            <option value="Not sure yet">Not sure yet</option>
+            {% for service in services %}
+              <option value="{{ service.title }}">{{ service.title }}</option>
+            {% endfor %}
+          </select>
+          <textarea name="message" rows="3" required placeholder="Message"
+                    class="w-full rounded-xl border border-zinc-300 dark:border-white/10 bg-transparent px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none"></textarea>
+          <button type="submit" class="w-full rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 transition">
+            Send message
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const intro = document.getElementById('motion-intro');
+  if (sessionStorage.getItem('introPlayed')) {
+    intro.style.display = 'none';
+  } else {
+    setTimeout(() => {
+      intro.classList.add('opacity-0');
+      setTimeout(() => {
+        intro.style.display = 'none';
+        sessionStorage.setItem('introPlayed', 'true');
+      }, 700);
+    }, 1400);
+  }
+</script>
+{% endblock %}

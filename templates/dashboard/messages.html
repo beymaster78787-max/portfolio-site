@@ -1,0 +1,22 @@
+{% extends 'dashboard/base_portal.html' %}
+{% block content %}
+  <div class="space-y-8">
+    <h1 class="font-serif text-3xl font-semibold">Messages</h1>
+    <div class="space-y-3">
+      {% for msg in inquiries %}
+        <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="font-semibold text-sm">{{ msg.name }} <span class="text-xs text-zinc-400">({{ msg.email }})</span></p>
+            <a href="{% url 'dashboard:mark_read' msg.id %}" class="text-xs text-amber-400 hover:underline">
+              {% if msg.is_read %}Mark Unread{% else %}Mark Read{% endif %}
+            </a>
+          </div>
+          <p class="text-xs text-amber-500/80">Service: {{ msg.service_interest }}</p>
+          <p class="text-sm text-zinc-300">{{ msg.message }}</p>
+        </div>
+      {% empty %}
+        <p class="text-sm text-zinc-500">No messages yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
