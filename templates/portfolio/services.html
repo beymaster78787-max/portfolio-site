@@ -1,60 +1,78 @@
 {% extends 'base.html' %}
 
-{% block title %}Services — Portfolio{% endblock %}
+{% block title %}Services — {{ site_profile.full_name|default:"Hari." }}{% endblock %}
 
 {% block content %}
-  <div class="space-y-16">
+<!-- Services Grid (Matches PDF Page 5) -->
+<section class="mx-auto max-w-5xl px-6 py-16 space-y-10">
+  <h1 class="font-serif text-4xl sm:text-5xl font-normal text-ink">Services</h1>
 
-    <div>
-      <h1 class="font-serif text-4xl font-semibold">Services Provided</h1>
-      <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">How I can help your team or business.</p>
+  {% if services %}
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {% for service in services %}
+        <div class="flex flex-col justify-between space-y-8 rounded-[4px] border bg-surface p-7 {% if forloop.counter == 2 %}border-accent{% else %}border-line{% endif %}">
+          <div class="space-y-4">
+            {% if forloop.counter == 2 %}
+              <p class="font-serif italic text-xs text-accent">Recommended</p>
+            {% elif service.icon_name %}
+              <p class="font-serif italic text-xs text-muted">{{ service.icon_name }}</p>
+            {% endif %}
+            <h2 class="font-serif text-2xl font-normal text-ink">{{ service.title }}</h2>
+            <p class="text-xs sm:text-sm leading-relaxed text-muted">{{ service.description }}</p>
+          </div>
+
+          <a href="{% url 'portfolio:contact' %}?service={{ service.title|urlencode }}"
+             class="block rounded-[4px] py-2.5 text-center text-xs font-semibold transition {% if forloop.counter == 2 %}bg-accent text-on-accent hover:brightness-105{% else %}border border-line text-ink hover:border-accent hover:text-accent{% endif %}">
+            Inquire about {{ service.title }}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-[4px] border border-dashed border-line bg-surface p-12 text-center text-xs text-muted">
+      No services added yet. Add them from your <a href="{% url 'dashboard:services' %}" class="text-accent underline">Portal</a>.
+    </div>
+  {% endif %}
+</section>
+
+<!-- Questions people ask (Matches PDF Page 5) -->
+<section class="border-t border-line bg-bg-alt">
+  <div class="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-6 py-20 md:grid-cols-12">
+    <div class="md:col-span-4">
+      <h2 class="font-serif text-3xl font-normal text-ink">Questions people ask</h2>
     </div>
 
-    {% if services %}
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {% for service in services %}
-          <div class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-6 flex flex-col justify-between space-y-6">
-            <div class="space-y-3">
-              {% if service.icon_name %}
-                <span class="inline-block rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  {{ service.icon_name }}
-                </span>
-              {% endif %}
-              <h2 class="font-serif text-2xl font-semibold">{{ service.title }}</h2>
-              <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{{ service.description }}</p>
-            </div>
+    <div class="divide-y divide-line border-y border-line md:col-span-8">
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center gap-3 text-sm font-medium text-ink">
+          <span class="text-[10px] text-accent transition-transform group-open:rotate-90">▶</span>
+          <span>How long does a project take?</span>
+        </summary>
+        <p class="mt-3 pl-6 text-xs sm:text-sm leading-relaxed text-muted">
+          Most landing pages take 1–2 weeks, while full-stack Django applications take 3–6 weeks depending on features and integrations.
+        </p>
+      </details>
 
-            <a href="{% url 'portfolio:contact' %}?service={{ service.title|urlencode }}"
-               class="block rounded-xl border border-zinc-300 dark:border-white/15 py-2.5 text-center text-xs font-semibold hover:bg-amber-500 hover:border-amber-500 hover:text-zinc-950 transition">
-              Inquire about {{ service.title }} →
-            </a>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 p-10 text-center text-sm text-zinc-500">
-        No services added yet. Add them from your dashboard.
-      </div>
-    {% endif %}
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center gap-3 text-sm font-medium text-ink">
+          <span class="text-[10px] text-accent transition-transform group-open:rotate-90">▶</span>
+          <span>How many revisions are included?</span>
+        </summary>
+        <p class="mt-3 pl-6 text-xs sm:text-sm leading-relaxed text-muted">
+          We agree on the layout sketch first, and I include iterative feedback rounds while building so there are no surprises at launch.
+        </p>
+      </details>
 
-    <!-- Questions people ask (FAQ Accordion) -->
-    <section class="space-y-4">
-      <h2 class="font-serif text-2xl font-semibold">Questions people ask</h2>
-      <div class="space-y-3">
-        <details class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
-          <summary class="cursor-pointer text-sm font-semibold">How long does a project take?</summary>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Most landing pages take 1–2 weeks, while full-stack Django applications take 3–6 weeks depending on features.</p>
-        </details>
-        <details class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
-          <summary class="cursor-pointer text-sm font-semibold">How many revisions are included?</summary>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">We agree on the layout sketch first, and I include iterative feedback rounds while building.</p>
-        </details>
-        <details class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-5">
-          <summary class="cursor-pointer text-sm font-semibold">How do we get started?</summary>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Click any service above to send a quick message with your idea, and I will reply by email.</p>
-        </details>
-      </div>
-    </section>
-
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center gap-3 text-sm font-medium text-ink">
+          <span class="text-[10px] text-accent transition-transform group-open:rotate-90">▶</span>
+          <span>How do we get started?</span>
+        </summary>
+        <p class="mt-3 pl-6 text-xs sm:text-sm leading-relaxed text-muted">
+          Click any service above to send a quick message with your idea, and I will reply directly by email.
+        </p>
+      </details>
+    </div>
   </div>
+</section>
 {% endblock %}

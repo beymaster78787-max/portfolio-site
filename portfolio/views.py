@@ -3,6 +3,7 @@ from django.contrib import messages
 from .models import Profile, Skill, Service, ProjectFolder, Project, ContactInquiry
 import os
 from django.http import HttpResponse
+from django.utils.html import escape
 from google import genai
 from .models import ChatbotRule
 
@@ -129,23 +130,26 @@ def ask_ai_view(request):
 
     # 3. Call Gemini API
     try:
-        client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+        api_key = os.getenv('GEMINI_API_KEY', '').strip()
+        client = genai.Client(api_key=api_key)
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash-lite',
             contents=f"{system_prompt}\n\nVisitor Question: {user_message}",
         )
         reply_text = response.text
     except Exception:
         reply_text = "Sorry, I'm having trouble connecting right now. Please use the Contact page!"
 
-    # 4. Return HTML chat bubbles for HTMX
+    # 4. Return HTML chat bubbles for HTMX (escaped to prevent HTML/script injection)
+    safe_question = escape(user_message)
+    safe_reply = escape(reply_text or '').replace('**', '').replace('\n', '<br>')
     html = f"""
     <div class="space-y-2">
-      <div class="ml-auto max-w-[85%] rounded-2xl bg-amber-500 px-3.5 py-2 text-xs font-medium text-zinc-950">
-        {user_message}
+      <div class="ml-auto w-fit max-w-[85%] rounded bg-accent px-3.5 py-2 text-xs font-semibold text-on-accent">
+        {safe_question}
       </div>
-      <div class="mr-auto max-w-[85%] rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#0e0f12] px-3.5 py-2 text-xs leading-relaxed">
-        {reply_text}
+      <div class="mr-auto w-fit max-w-[85%] rounded border border-line bg-bg px-3.5 py-2 text-xs leading-relaxed text-ink">
+        {safe_reply}
       </div>
     </div>
     """

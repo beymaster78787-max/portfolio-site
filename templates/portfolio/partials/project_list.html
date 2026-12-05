@@ -1,34 +1,52 @@
 {% if projects %}
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
     {% for project in projects %}
-      <article class="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161a] p-6 flex flex-col justify-between space-y-4">
+      <article class="group flex flex-col justify-between overflow-hidden rounded-[4px] border border-line bg-surface transition hover:border-accent/60">
         <div>
-          {% if project.image %}
-            <img src="{{ project.image.url }}" alt="{{ project.title }}" class="mb-4 h-40 w-full rounded-xl object-cover" />
-          {% endif %}
-          {% if project.folder %}
-            <p class="text-xs font-medium text-amber-600 dark:text-amber-400">{{ project.folder.name }}</p>
-          {% endif %}
-          <h3 class="mt-2 font-serif text-xl font-semibold">{{ project.title }}</h3>
-          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{{ project.short_description }}</p>
-        </div>
-
-        <div class="space-y-3 border-t border-zinc-200 dark:border-white/10 pt-4">
-          <p class="text-[11px] text-zinc-500">{{ project.tech_stack }}</p>
-          <div class="flex gap-4 text-xs font-semibold">
-            {% if project.live_url %}
-              <a href="{{ project.live_url }}" target="_blank" class="hover:text-amber-500 transition">Live Demo →</a>
-            {% endif %}
-            {% if project.github_url %}
-              <a href="{{ project.github_url }}" target="_blank" class="hover:text-amber-500 transition">GitHub →</a>
+          <!-- Top Visual Panel (Matches PDF Page 4) -->
+          <div class="flex h-44 items-center justify-center overflow-hidden border-b border-line bg-bg-alt">
+            {% if project.image %}
+              <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy"
+                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            {% else %}
+              <span class="px-4 text-center font-serif italic text-3xl text-accent">
+                {{ project.title|truncatewords:2 }}
+              </span>
             {% endif %}
           </div>
+
+          <!-- Bottom Details -->
+          <div class="p-6 space-y-2.5">
+            {% if project.folder %}
+              <p class="text-[11px] text-accent">{{ project.folder.name }}</p>
+            {% endif %}
+            <h2 class="font-serif text-xl font-normal text-ink">{{ project.title }}</h2>
+            <p class="text-xs leading-relaxed text-muted">{{ project.short_description }}</p>
+          </div>
+        </div>
+
+        <div class="border-t border-line px-6 py-4 space-y-2.5">
+          {% if project.tech_stack %}
+            <p class="text-[11px] text-muted">{{ project.tech_stack }}</p>
+          {% endif %}
+          {% if project.live_url or project.github_url %}
+            <div class="flex items-center gap-4 text-xs font-medium">
+              {% if project.live_url %}
+                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
+                   class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live Demo</a>
+              {% endif %}
+              {% if project.github_url %}
+                <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
+                   class="border-b border-line pb-0.5 text-muted transition hover:border-accent hover:text-ink">GitHub</a>
+              {% endif %}
+            </div>
+          {% endif %}
         </div>
       </article>
     {% endfor %}
   </div>
 {% else %}
-  <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-white/15 p-10 text-center text-sm text-zinc-500">
+  <div class="rounded-[4px] border border-dashed border-line bg-surface p-12 text-center text-xs text-muted">
     No projects found in this folder yet.
   </div>
 {% endif %}

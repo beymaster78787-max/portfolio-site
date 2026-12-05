@@ -1,66 +1,117 @@
 {% extends 'dashboard/base_portal.html' %}
+
+{% block title %}Projects — Portal{% endblock %}
+
 {% block content %}
   <div class="space-y-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="font-serif text-3xl font-semibold">Projects</h1>
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">Projects</h1>
+
+    <!-- Top Action Bar (Matches PDF Page 8) -->
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="#add-project-form" class="rounded-lg border border-[#E8AA42]/60 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+        Add project
+      </a>
       <form method="POST" action="{% url 'dashboard:import_github' %}">
         {% csrf_token %}
-        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400">
+        <button type="submit" class="rounded-lg border border-[#E8AA42]/60 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
           Import from GitHub
         </button>
       </form>
+      <a href="#new-folder-form" class="rounded-lg border border-[#E8AA42]/60 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+        New folder
+      </a>
     </div>
 
-    <!-- New Folder -->
-    <form method="POST" action="{% url 'dashboard:create_folder' %}" class="flex gap-3">
-      {% csrf_token %}
-      <input type="text" name="name" required placeholder="New folder name..." class="rounded-xl border border-white/10 bg-[#14161a] px-4 py-2 text-sm" />
-      <button type="submit" class="rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold hover:bg-white/5">New folder</button>
-    </form>
+    <!-- Project List (Matches PDF Page 8) -->
+    <div class="space-y-3">
+      {% for project in projects %}
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
+          <div class="flex items-center gap-4 min-w-0">
+            {% if project.image %}
+              <img src="{{ project.image.url }}" alt="{{ project.title }}" class="h-11 w-14 rounded-lg object-cover border border-white/10 shrink-0" />
+            {% endif %}
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-[#F4F1EA] truncate">{{ project.title }}</h3>
+              <p class="mt-0.5 text-xs text-[#8E929B] truncate">
+                {% if project.folder %}Folder: {{ project.folder.name }} · {% endif %}{{ project.tech_stack }}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button hx-post="{% url 'dashboard:toggle_visibility' 'featured' project.id %}" hx-swap="outerHTML"
+                    class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if project.is_featured %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+              {% if project.is_featured %}Featured{% else %}Standard{% endif %}
+            </button>
+            <button hx-post="{% url 'dashboard:toggle_visibility' 'project' project.id %}" hx-swap="outerHTML"
+                    class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if project.is_visible %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+              {% if project.is_visible %}Visible{% else %}Hidden{% endif %}
+            </button>
+            <a href="{% url 'dashboard:delete_project' project.id %}" class="ml-2 text-xs text-red-400 hover:underline">Delete</a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
+          No projects yet. Add one below or import from GitHub.
+        </div>
+      {% endfor %}
+    </div>
 
-    <!-- Add Project -->
-    <form method="POST" enctype="multipart/form-data" class="rounded-2xl border border-white/10 bg-[#14161a] p-6 space-y-4">
+    <!-- Folders -->
+    <div id="new-folder-form" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 space-y-4">
+      <h2 class="text-sm font-medium text-[#E8AA42]">Folders</h2>
+      <form method="POST" action="{% url 'dashboard:create_folder' %}" class="flex flex-wrap gap-3">
+        {% csrf_token %}
+        <input type="text" name="name" required placeholder="New folder name (e.g. Web, AI, E-commerce)..."
+               class="flex-1 min-w-[200px] rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <button type="submit" class="rounded-lg border border-[#E8AA42]/60 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+          Create folder
+        </button>
+      </form>
+      {% if folders %}
+        <div class="flex flex-wrap gap-2 pt-1">
+          {% for folder in folders %}
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#111318] px-3 py-1 text-xs text-[#C9CCD3]">
+              <span>{{ folder.name }}</span>
+              <a href="{% url 'dashboard:delete_folder' folder.id %}" title="Delete folder" class="text-[#8E929B] hover:text-red-400">&times;</a>
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Add Project Form -->
+    <form id="add-project-form" method="POST" enctype="multipart/form-data" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-4">
       {% csrf_token %}
-      <h2 class="text-sm font-semibold text-amber-400">Add Project</h2>
+      <h2 class="text-sm font-medium text-[#E8AA42]">Add Project</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="text" name="title" required placeholder="Project Title" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-        <select name="folder" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm">
+        <input type="text" name="title" required placeholder="Project Title"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <select name="folder" class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition">
           <option value="">No Folder</option>
           {% for folder in folders %}
             <option value="{{ folder.id }}">{{ folder.name }}</option>
           {% endfor %}
         </select>
-        <input type="text" name="tech_stack" required placeholder="Tech stack (e.g. Django, PostgreSQL)" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-        <input type="url" name="live_url" placeholder="Live URL" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-        <input type="url" name="github_url" placeholder="GitHub URL" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-        <input type="file" name="image" class="text-xs text-zinc-400" />
+        <input type="text" name="tech_stack" required placeholder="Tech stack (e.g. Django, PostgreSQL)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="url" name="live_url" placeholder="Live URL (optional)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="url" name="github_url" placeholder="GitHub URL (optional)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="file" name="image" accept="image/*"
+               class="self-center text-xs text-[#8E929B] file:mr-3 file:rounded-lg file:border file:border-white/10 file:bg-[#111318] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#F4F1EA]" />
       </div>
-      <textarea name="short_description" rows="2" required placeholder="Short description..." class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm"></textarea>
-      <label class="flex items-center gap-2 text-xs text-zinc-400">
-        <input type="checkbox" name="is_featured" /> Feature on Home page
-      </label>
-      <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-semibold text-zinc-950">Add Project</button>
+      <textarea name="short_description" rows="2" required placeholder="Short description..."
+                class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C9CCD3]">
+          <input type="checkbox" name="is_featured" class="rounded border-white/20 bg-[#111318]" />
+          <span>Feature on Home page</span>
+        </label>
+        <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Add Project
+        </button>
+      </div>
     </form>
-
-    <!-- Project List -->
-    <div class="space-y-3">
-      {% for project in projects %}
-        <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#14161a] p-5">
-          <div>
-            <h3 class="font-semibold">{{ project.title }}</h3>
-            <p class="text-xs text-zinc-400">{{ project.tech_stack }}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button hx-post="{% url 'dashboard:toggle_visibility' 'featured' project.id %}" hx-swap="outerHTML" class="rounded-full border px-3 py-1 text-xs font-semibold {% if project.is_featured %}bg-emerald-500/15 text-emerald-400 border-emerald-500/30{% else %}bg-zinc-800 text-zinc-400 border-white/10{% endif %}">
-              {% if project.is_featured %}Featured{% else %}Standard{% endif %}
-            </button>
-            <button hx-post="{% url 'dashboard:toggle_visibility' 'project' project.id %}" hx-swap="outerHTML" class="rounded-full border px-3 py-1 text-xs font-semibold {% if project.is_visible %}bg-emerald-500/15 text-emerald-400 border-emerald-500/30{% else %}bg-zinc-800 text-zinc-400 border-white/10{% endif %}">
-              {% if project.is_visible %}Visible{% else %}Hidden{% endif %}
-            </button>
-            <a href="{% url 'dashboard:delete_project' project.id %}" class="text-xs text-red-400 hover:underline ml-2">Delete</a>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
   </div>
 {% endblock %}

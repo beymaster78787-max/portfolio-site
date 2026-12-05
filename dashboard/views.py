@@ -41,6 +41,10 @@ def profile_skills_view(request):
             profile.linkedin_url = request.POST.get('linkedin_url', '').strip()
             if request.FILES.get('profile_image'):
                 profile.profile_image = request.FILES['profile_image']
+            if request.POST.get('remove_resume') == 'on':
+                profile.resume = None
+            if request.FILES.get('resume'):
+                profile.resume = request.FILES['resume']
             profile.save()
             messages.success(request, 'Profile updated.')
             return redirect('dashboard:profile_skills')
@@ -207,7 +211,7 @@ def toggle_visibility_view(request, model_name, pk):
     elif field == 'is_active':
         label = 'Active' if new_val else 'Paused'
 
-    color = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' if new_val else 'bg-zinc-800 text-zinc-400 border-white/10'
+    color = 'bg-[#E8AA42] text-[#111318] border-[#E8AA42]' if new_val else 'bg-[#161920] text-[#8E929B] border-white/15'
     return HttpResponse(
         f'<button hx-post="/portal/toggle/{model_name}/{pk}/" hx-swap="outerHTML" '
         f'class="rounded-full border px-3 py-1 text-xs font-semibold transition {color}">{label}</button>'

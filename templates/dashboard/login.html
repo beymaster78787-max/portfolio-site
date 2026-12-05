@@ -3,23 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — Portal</title>
+  <title>Sign in — Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-[#0e0f12] text-zinc-100 min-h-screen flex items-center justify-center p-6">
-  <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-[#14161a] p-8 space-y-6">
-    <div>
-      <h1 class="text-2xl font-semibold text-amber-400">Portal.</h1>
-      <p class="mt-1 text-xs text-zinc-400">Sign in to manage your portfolio.</p>
+<body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-sm space-y-5">
+    <!-- Login Card (Matches PDF Page 10) -->
+    <div class="rounded-xl border border-white/[0.08] bg-[#161920] p-8 space-y-6">
+      <h1 class="font-serif text-3xl font-normal text-[#F4F1EA]">Sign in</h1>
+
+      {% if form.errors %}
+        <div class="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+          Invalid username or password. Please try again.
+        </div>
+      {% endif %}
+
+      <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label for="id_username" class="mb-1.5 block text-xs text-[#8E929B]">Username</label>
+          <input id="id_username" type="text" name="username" required autofocus
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label for="id_password" class="mb-1.5 block text-xs text-[#8E929B]">Password</label>
+          <input id="id_password" type="password" name="password" required
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <button type="submit"
+                class="mt-2 w-full rounded-lg bg-[#E8AA42] py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Open dashboard
+        </button>
+      </form>
     </div>
-    <form method="POST" class="space-y-4">
-      {% csrf_token %}
-      <input type="text" name="username" required placeholder="Username" class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none" />
-      <input type="password" name="password" required placeholder="Password" class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none" />
-      <button type="submit" class="w-full rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 transition">
-        Open dashboard
-      </button>
-    </form>
+
+    <p class="text-center text-xs text-[#8E929B]">
+      <a href="{% url 'portfolio:home' %}" class="hover:text-[#F4F1EA] transition">← Back to portfolio</a>
+    </p>
   </div>
 </body>
 </html>

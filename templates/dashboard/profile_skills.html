@@ -1,51 +1,136 @@
 {% extends 'dashboard/base_portal.html' %}
+
+{% block title %}Profile and skills — Portal{% endblock %}
+
 {% block content %}
   <div class="space-y-10">
-    <h1 class="font-serif text-3xl font-semibold">Profile and skills</h1>
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">Profile and skills</h1>
 
-    <form method="POST" enctype="multipart/form-data" class="rounded-2xl border border-white/10 bg-[#14161a] p-6 space-y-4">
+    <!-- Profile Details Form -->
+    <form method="POST" enctype="multipart/form-data" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-5">
       {% csrf_token %}
       <input type="hidden" name="action" value="update_profile" />
-      <h2 class="text-sm font-semibold text-amber-400">Profile Details</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="text" name="full_name" value="{{ profile.full_name|default:'' }}" placeholder="Full Name" required class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
-        <input type="text" name="motion_intro_name" value="{{ profile.motion_intro_name|default:'Hari.' }}" placeholder="Motion Intro Name" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
-        <input type="text" name="headline" value="{{ profile.headline|default:'' }}" placeholder="Headline" required class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
-        <input type="email" name="email" value="{{ profile.email|default:'' }}" placeholder="Email" required class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
-        <input type="text" name="github_username" value="{{ profile.github_username|default:'' }}" placeholder="GitHub Username" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
-        <input type="url" name="linkedin_url" value="{{ profile.linkedin_url|default:'' }}" placeholder="LinkedIn URL" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm" />
+
+      <div class="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
+        <h2 class="text-sm font-medium text-[#E8AA42]">Profile Details</h2>
+        {% if profile and profile.profile_image %}
+          <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}" class="h-10 w-10 rounded-full object-cover border border-white/15" />
+        {% endif %}
       </div>
-      <textarea name="bio" rows="3" placeholder="Bio" required class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2.5 text-sm">{{ profile.bio|default:'' }}</textarea>
-      <input type="file" name="profile_image" class="text-xs text-zinc-400" />
-      <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400">Save Profile</button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Full Name</label>
+          <input type="text" name="full_name" value="{{ profile.full_name|default:'' }}" placeholder="Full Name" required
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Motion Intro Name</label>
+          <input type="text" name="motion_intro_name" value="{{ profile.motion_intro_name|default:'Hari.' }}" placeholder="Hari."
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Headline</label>
+          <input type="text" name="headline" value="{{ profile.headline|default:'' }}" placeholder="Web developer and ECE student" required
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Email</label>
+          <input type="email" name="email" value="{{ profile.email|default:'' }}" placeholder="you@example.com" required
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">GitHub Username</label>
+          <input type="text" name="github_username" value="{{ profile.github_username|default:'' }}" placeholder="username"
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">LinkedIn URL</label>
+          <input type="url" name="linkedin_url" value="{{ profile.linkedin_url|default:'' }}" placeholder="https://linkedin.com/in/..."
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs text-[#8E929B]">Bio</label>
+        <textarea name="bio" rows="3" placeholder="Tell visitors about yourself..." required
+                  class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition">{{ profile.bio|default:'' }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Profile Photo</label>
+          <input type="file" name="profile_image" accept="image/*"
+                 class="w-full text-xs text-[#8E929B] file:mr-3 file:rounded-lg file:border file:border-white/10 file:bg-[#111318] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#F4F1EA] hover:file:border-[#E8AA42]" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs text-[#8E929B]">Resume (PDF / DOC)</label>
+          <input type="file" name="resume" accept=".pdf,.doc,.docx"
+                 class="w-full text-xs text-[#8E929B] file:mr-3 file:rounded-lg file:border file:border-white/10 file:bg-[#111318] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#F4F1EA] hover:file:border-[#E8AA42]" />
+          {% if profile and profile.resume %}
+            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <a href="{{ profile.resume.url }}" target="_blank" rel="noopener noreferrer" class="font-medium text-[#E8AA42] hover:underline">
+                View current resume ↗
+              </a>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-[#8E929B] hover:text-red-400">
+                <input type="checkbox" name="remove_resume" class="rounded border-white/20 bg-[#111318]" />
+                <span>Remove</span>
+              </label>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button type="submit" class="rounded-lg bg-[#E8AA42] px-6 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Save Profile
+        </button>
+      </div>
     </form>
 
-    <div class="rounded-2xl border border-white/10 bg-[#14161a] p-6 space-y-6">
-      <h2 class="text-sm font-semibold text-amber-400">Skills</h2>
-      <form method="POST" class="flex flex-wrap gap-3">
+    <!-- Skills Management -->
+    <div class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-6">
+      <h2 class="text-sm font-medium text-[#E8AA42]">Skills</h2>
+
+      <form method="POST" class="flex flex-wrap items-center gap-3">
         {% csrf_token %}
         <input type="hidden" name="action" value="add_skill" />
-        <input type="text" name="name" placeholder="Skill name (e.g. Django)" required class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-        <select name="category" class="rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm">
+        <input type="text" name="name" placeholder="Skill name (e.g. Django)" required
+               class="flex-1 min-w-[180px] rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <select name="category" class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition">
           {% for val, label in categories %}
             <option value="{{ val }}">{{ label }}</option>
           {% endfor %}
         </select>
-        <input type="number" name="order" value="0" class="w-20 rounded-xl border border-white/10 bg-[#0e0f12] px-3 py-2 text-sm" />
-        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950">Add Skill</button>
+        <input type="number" name="order" value="0" title="Display order"
+               class="w-20 rounded-lg border border-white/10 bg-[#111318] px-3 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+        <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Add Skill
+        </button>
       </form>
 
-      <div class="space-y-2">
+      <div class="space-y-2.5">
         {% for skill in skills %}
-          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-3 text-sm">
-            <span>{{ skill.name }} <span class="text-xs text-zinc-500">({{ skill.get_category_display }})</span></span>
-            <div class="flex items-center gap-3">
-              <button hx-post="{% url 'dashboard:toggle_visibility' 'skill' skill.id %}" hx-swap="outerHTML" class="rounded-full border px-3 py-1 text-xs font-semibold {% if skill.is_visible %}bg-emerald-500/15 text-emerald-400 border-emerald-500/30{% else %}bg-zinc-800 text-zinc-400 border-white/10{% endif %}">
+          <div class="flex items-center justify-between gap-4 rounded-xl border border-white/[0.07] bg-[#111318] px-4 py-3 text-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E8AA42]/60 font-serif italic text-xs text-[#E8AA42]">
+                {{ skill.name|slice:":2" }}
+              </span>
+              <div class="min-w-0">
+                <p class="font-medium text-[#F4F1EA] truncate">{{ skill.name }}</p>
+                <p class="text-[11px] text-[#8E929B]">{{ skill.get_category_display }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button hx-post="{% url 'dashboard:toggle_visibility' 'skill' skill.id %}" hx-swap="outerHTML"
+                      class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if skill.is_visible %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
                 {% if skill.is_visible %}Visible{% else %}Hidden{% endif %}
               </button>
               <a href="{% url 'dashboard:delete_skill' skill.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
             </div>
           </div>
+        {% empty %}
+          <p class="rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-[#8E929B]">No skills added yet.</p>
         {% endfor %}
       </div>
     </div>

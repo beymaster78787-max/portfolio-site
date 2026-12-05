@@ -1,24 +1,64 @@
 {% extends 'dashboard/base_portal.html' %}
+
+{% block title %}Overview — Portal{% endblock %}
+
 {% block content %}
-  <div class="space-y-8">
-    <h1 class="font-serif text-3xl font-semibold">Overview</h1>
+  <div class="space-y-10">
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">Overview</h1>
+
+    <!-- Stat Cards (Matches PDF Page 7) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
-        <p class="text-xs text-zinc-400">Projects</p>
-        <p class="mt-2 text-3xl font-semibold">{{ project_count }}</p>
-      </div>
-      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
-        <p class="text-xs text-zinc-400">Skills</p>
-        <p class="mt-2 text-3xl font-semibold">{{ skill_count }}</p>
-      </div>
-      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
-        <p class="text-xs text-zinc-400">Services</p>
-        <p class="mt-2 text-3xl font-semibold">{{ service_count }}</p>
-      </div>
-      <div class="rounded-2xl border border-white/10 bg-[#14161a] p-5">
-        <p class="text-xs text-zinc-400">Unread Messages</p>
-        <p class="mt-2 text-3xl font-semibold text-amber-400">{{ unread_count }}</p>
-      </div>
+      <a href="{% url 'dashboard:projects' %}" class="rounded-xl border border-white/[0.08] bg-[#161920] p-5 transition hover:border-[#E8AA42]/50">
+        <p class="text-xs text-[#8E929B]">Projects</p>
+        <p class="mt-2 font-serif text-4xl font-normal text-[#E8AA42]">{{ project_count }}</p>
+      </a>
+      <a href="{% url 'dashboard:profile_skills' %}" class="rounded-xl border border-white/[0.08] bg-[#161920] p-5 transition hover:border-[#E8AA42]/50">
+        <p class="text-xs text-[#8E929B]">Skills</p>
+        <p class="mt-2 font-serif text-4xl font-normal text-[#E8AA42]">{{ skill_count }}</p>
+      </a>
+      <a href="{% url 'dashboard:services' %}" class="rounded-xl border border-white/[0.08] bg-[#161920] p-5 transition hover:border-[#E8AA42]/50">
+        <p class="text-xs text-[#8E929B]">Services</p>
+        <p class="mt-2 font-serif text-4xl font-normal text-[#E8AA42]">{{ service_count }}</p>
+      </a>
+      <a href="{% url 'dashboard:messages' %}" class="rounded-xl border border-white/[0.08] bg-[#161920] p-5 transition hover:border-[#E8AA42]/50">
+        <p class="text-xs text-[#8E929B]">Unread messages</p>
+        <p class="mt-2 font-serif text-4xl font-normal text-[#E8AA42]">{{ unread_count }}</p>
+      </a>
     </div>
+
+    <!-- Recent Inquiries -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[#F4F1EA]">Recent messages</h2>
+        <a href="{% url 'dashboard:messages' %}" class="text-xs text-[#E8AA42] hover:underline">View all →</a>
+      </div>
+
+      {% if recent_messages %}
+        <div class="space-y-2.5">
+          {% for msg in recent_messages %}
+            <div class="rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2">
+                  {% if not msg.is_read %}
+                    <span class="h-2 w-2 rounded-full bg-[#E8AA42] shrink-0"></span>
+                  {% endif %}
+                  <p class="text-sm font-medium text-[#F4F1EA] truncate">{{ msg.name }}</p>
+                  <span class="text-xs text-[#8E929B] truncate">{{ msg.email }}</span>
+                </div>
+                <p class="text-xs text-[#8E929B] line-clamp-1">{{ msg.message }}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 text-xs">
+                <span class="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-[#C9CCD3]">{{ msg.service_interest }}</span>
+                <span class="text-[11px] text-[#8E929B]">{{ msg.created_at|date:"M d" }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-dashed border-white/10 p-8 text-center text-xs text-[#8E929B]">
+          No messages yet. Inquiries from your contact form will appear here.
+        </div>
+      {% endif %}
+    </section>
   </div>
 {% endblock %}

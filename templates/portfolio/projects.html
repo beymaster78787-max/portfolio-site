@@ -1,42 +1,51 @@
 {% extends 'base.html' %}
 
-{% block title %}Projects — Portfolio{% endblock %}
+{% block title %}Projects — {{ site_profile.full_name|default:"Hari." }}{% endblock %}
 
 {% block content %}
-  <div class="space-y-10">
+<section class="mx-auto max-w-5xl px-6 py-16 space-y-8">
+  <h1 class="font-serif text-4xl sm:text-5xl font-normal text-ink">Projects</h1>
 
-    <!-- Header & Folder Filter Buttons -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 class="font-serif text-4xl font-semibold">Projects</h1>
-        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Filter my work by folder.</p>
-      </div>
-
-      <div class="flex flex-wrap gap-2 text-xs font-medium">
-        <button
-          hx-get="{% url 'portfolio:projects' %}?folder=all"
-          hx-target="#project-grid"
-          hx-push-url="true"
-          class="rounded-full px-4 py-1.5 transition {% if selected_folder == 'all' %}bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950{% else %}border border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white{% endif %}">
-          All
+  <!-- Filter Tabs (Matches PDF Page 4) -->
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+    <div class="flex flex-wrap gap-2 text-xs font-medium">
+      <button type="button" data-filter-btn onclick="setActiveFilter(this)"
+              hx-get="{% url 'portfolio:projects' %}?folder=all" hx-target="#project-grid" hx-push-url="true" hx-indicator="#projects-loading"
+              class="rounded-[4px] border px-4 py-2 transition {% if selected_folder == 'all' %}border-accent bg-accent text-on-accent font-semibold{% else %}border-line bg-surface text-muted hover:border-accent hover:text-ink{% endif %}">
+        All
+      </button>
+      {% for folder in folders %}
+        <button type="button" data-filter-btn onclick="setActiveFilter(this)"
+                hx-get="{% url 'portfolio:projects' %}?folder={{ folder.slug }}" hx-target="#project-grid" hx-push-url="true" hx-indicator="#projects-loading"
+                class="rounded-[4px] border px-4 py-2 transition {% if selected_folder == folder.slug %}border-accent bg-accent text-on-accent font-semibold{% else %}border-line bg-surface text-muted hover:border-accent hover:text-ink{% endif %}">
+          {{ folder.name }}
         </button>
-
-        {% for folder in folders %}
-          <button
-            hx-get="{% url 'portfolio:projects' %}?folder={{ folder.slug }}"
-            hx-target="#project-grid"
-            hx-push-url="true"
-            class="rounded-full px-4 py-1.5 transition {% if selected_folder == folder.slug %}bg-zinc-900 dark:bg-amber-500 text-white dark:text-zinc-950{% else %}border border-zinc-300 dark:border-white/15 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white{% endif %}">
-            {{ folder.name }}
-          </button>
-        {% endfor %}
-      </div>
+      {% endfor %}
     </div>
 
-    <!-- HTMX Target Container -->
-    <div id="project-grid">
-      {% include 'portfolio/partials/project_list.html' %}
+    <div id="projects-loading" class="htmx-indicator items-center gap-2 text-xs text-muted">
+      <span class="h-1.5 w-1.5 animate-ping rounded-full bg-accent"></span> Loading...
     </div>
-
   </div>
+
+  <!-- HTMX Target Grid -->
+  <div id="project-grid">
+    {% include 'portfolio/partials/project_list.html' %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function setActiveFilter(btn) {
+    var on = ['border-accent', 'bg-accent', 'text-on-accent', 'font-semibold'];
+    var off = ['border-line', 'bg-surface', 'text-muted', 'hover:border-accent', 'hover:text-ink'];
+    document.querySelectorAll('[data-filter-btn]').forEach(function (b) {
+      b.classList.remove.apply(b.classList, on);
+      b.classList.add.apply(b.classList, off);
+    });
+    btn.classList.remove.apply(btn.classList, off);
+    btn.classList.add.apply(btn.classList, on);
+  }
+</script>
 {% endblock %}

@@ -1,0 +1,13 @@
+from .models import Profile
+
+
+def site_profile(request):
+    """Expose the visible profile to every template (nav, footer, contact info).
+
+    Wrapped in try/except so a missing table or DB hiccup never crashes a page.
+    """
+    try:
+        profile = Profile.objects.filter(is_visible=True).first()
+    except Exception:
+        profile = None
+    return {'site_profile': profile}

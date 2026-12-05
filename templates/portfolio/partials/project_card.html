@@ -1,0 +1,55 @@
+{% comment %}
+  Shared project card. Pass: project, index (1-based), and optional reveal=True
+  to animate on scroll (home page) instead of on render (HTMX grid).
+{% endcomment %}
+<article class="group relative flex flex-col {% if not reveal %}card-in{% endif %}"
+         {% if reveal %}data-reveal{% endif %}
+         style="--i: {{ index|default:1 }}; --d: {% if index|divisibleby:2 %}0.12s{% else %}0s{% endif %};">
+
+  <!-- Visual -->
+  <div class="relative aspect-[16/11] overflow-hidden rounded-[1.75rem] border border-line bg-surface-2">
+    {% if project.image %}
+      <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy"
+           class="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]" />
+    {% else %}
+      <div class="relative flex h-full w-full items-end overflow-hidden p-7 bg-gradient-to-br
+        {% if index|divisibleby:3 %}from-[#0F172A] via-[#1E293B] to-[#334155]{% elif index|add:1|divisibleby:3 %}from-[#1E1B4B] via-[#312E81] to-[#4F46E5]{% else %}from-[#0F172A] via-[#1E3A5F] to-[#3B82F6]{% endif %}">
+        <span aria-hidden="true" class="pointer-events-none absolute -right-6 -top-14 select-none font-display text-[12rem] font-extrabold leading-none text-white/15 transition duration-700 group-hover:-translate-y-2 group-hover:rotate-6">{{ project.title|slice:":1" }}</span>
+        <span class="relative max-w-[80%] font-display text-3xl font-extrabold leading-tight tracking-tight text-white">{{ project.title }}</span>
+      </div>
+    {% endif %}
+
+    {% if project.folder %}
+      <span class="absolute left-4 top-4 rounded-full bg-surface/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur">{{ project.folder.name }}</span>
+    {% endif %}
+
+    {% if project.live_url or project.github_url %}
+      <a href="{{ project.live_url|default:project.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ project.title }}"
+         class="absolute right-4 top-4 flex h-12 w-12 scale-75 items-center justify-center rounded-full bg-accent text-on-accent opacity-0 shadow-lg transition duration-300 group-hover:scale-100 group-hover:opacity-100">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Meta -->
+  <div class="mt-5 px-1">
+    <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-muted">
+      <span class="text-ink">{% if index < 10 %}0{% endif %}{{ index }}</span>
+      <span class="h-px w-6 bg-line"></span>
+      <span class="truncate">{{ project.tech_stack }}</span>
+    </div>
+    <h3 class="mt-2 font-display text-2xl font-extrabold tracking-tight transition-colors group-hover:text-accent sm:text-[1.75rem]">{{ project.title }}</h3>
+    <p class="mt-2 text-sm leading-relaxed text-muted">{{ project.short_description|truncatewords:28 }}</p>
+
+    {% if project.live_url or project.github_url %}
+      <div class="mt-4 flex items-center gap-5 text-sm font-bold">
+        {% if project.live_url %}
+          <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="border-b-2 border-accent pb-0.5 transition hover:text-accent">Live site ↗</a>
+        {% endif %}
+        {% if project.github_url %}
+          <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="border-b-2 border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">Source ↗</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

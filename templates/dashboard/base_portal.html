@@ -4,55 +4,102 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Portal — Admin Dashboard{% endblock %}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: { extend: { fontFamily: { serif: ['Fraunces', 'serif'], sans: ['Manrope', 'sans-serif'] } } }
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            amber: {
+              300: '#F2C572',
+              400: '#E8AA42',
+              500: '#E8AA42',
+              600: '#D4942A',
+            },
+          }
+        }
+      }
     }
   </script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
-<body class="bg-[#0e0f12] text-zinc-100 font-sans antialiased min-h-screen flex flex-col md:flex-row" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex flex-col md:flex-row" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 
-  <!-- Sidebar -->
-  <aside class="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-[#14161a] p-6 flex flex-col justify-between">
+  <!-- Sidebar (Matches PDF Pages 7–9) -->
+  <aside class="w-full md:w-60 md:min-h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r border-white/[0.07] bg-[#161920] p-6 flex flex-col justify-between shrink-0">
     <div class="space-y-8">
       <div class="flex items-center justify-between">
-        <a href="{% url 'dashboard:overview' %}" class="font-serif text-2xl font-semibold text-amber-400">Portal.</a>
-        <a href="{% url 'portfolio:home' %}" target="_blank" class="text-xs text-zinc-400 hover:text-white">View site →</a>
+        <a href="{% url 'dashboard:overview' %}" class="font-serif text-2xl font-normal text-[#F4F1EA]">
+          Portal
+        </a>
+        <a href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer"
+           class="text-[11px] text-[#8E929B] hover:text-[#E8AA42] transition">
+          View site ↗
+        </a>
       </div>
-      <nav class="space-y-1.5 text-sm font-medium">
-        <a href="{% url 'dashboard:overview' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">Overview</a>
-        <a href="{% url 'dashboard:profile_skills' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">Profile and skills</a>
-        <a href="{% url 'dashboard:projects' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">Projects</a>
-        <a href="{% url 'dashboard:services' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">Services</a>
-        <a href="{% url 'dashboard:ai_faq' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">AI and FAQ</a>
-        <a href="{% url 'dashboard:messages' %}" class="block rounded-xl px-3.5 py-2.5 hover:bg-white/5 transition">Messages</a>
+
+      {% with active=request.resolver_match.url_name %}
+      <nav class="flex flex-wrap gap-1.5 md:flex-col md:gap-1 text-xs font-medium">
+        <a href="{% url 'dashboard:overview' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'overview' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          Overview
+        </a>
+        <a href="{% url 'dashboard:profile_skills' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'profile_skills' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          Profile and skills
+        </a>
+        <a href="{% url 'dashboard:projects' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'projects' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          Projects
+        </a>
+        <a href="{% url 'dashboard:services' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'services' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          Services
+        </a>
+        <a href="{% url 'dashboard:ai_faq' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'ai_faq' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          AI and FAQ
+        </a>
+        <a href="{% url 'dashboard:messages' %}"
+           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'messages' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
+          Messages
+        </a>
       </nav>
+      {% endwith %}
     </div>
 
-    <form method="POST" action="{% url 'dashboard:logout' %}" class="pt-6 border-t border-white/10">
+    <form method="POST" action="{% url 'dashboard:logout' %}" class="mt-6 pt-5 border-t border-white/[0.07]">
       {% csrf_token %}
-      <button type="submit" class="w-full rounded-xl border border-white/10 py-2 text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/5 transition">
+      <button type="submit"
+              class="w-full rounded-lg border border-white/10 py-2.5 text-xs font-medium text-[#8E929B] hover:border-white/25 hover:text-white transition">
         Sign out
       </button>
     </form>
   </aside>
 
   <!-- Main Content -->
-  <main class="flex-1 p-6 md:p-10 max-w-5xl">
-    {% if messages %}
-      <div class="mb-6 space-y-2">
-        {% for message in messages %}
-          <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-300">
-            {{ message }}
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-    {% block content %}{% endblock %}
+  <main class="flex-1 px-6 py-8 md:px-10 md:py-10">
+    <div class="mx-auto max-w-4xl">
+      {% if messages %}
+        <div class="mb-6 space-y-2">
+          {% for message in messages %}
+            <div class="rounded-lg border px-4 py-3 text-xs font-medium {% if 'error' in message.tags %}border-red-500/30 bg-red-500/10 text-red-300{% else %}border-[#E8AA42]/40 bg-[#E8AA42]/10 text-[#F2C572]{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
   </main>
 
 </body>

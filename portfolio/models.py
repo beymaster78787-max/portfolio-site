@@ -5,6 +5,7 @@ class Profile(models.Model):
     headline = models.CharField(max_length=200)
     bio = models.TextField()
     profile_image = models.ImageField(upload_to='profile/', blank=True, null=True)
+    resume = models.FileField(upload_to='resume/', blank=True, null=True)
     github_username = models.CharField(max_length=100, blank=True)
     linkedin_url = models.URLField(blank=True)
     email = models.EmailField()

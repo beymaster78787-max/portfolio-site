@@ -1,23 +1,41 @@
 {% extends 'dashboard/base_portal.html' %}
+
+{% block title %}AI and FAQ — Portal{% endblock %}
+
 {% block content %}
   <div class="space-y-8">
-    <h1 class="font-serif text-3xl font-semibold">AI and FAQ</h1>
-    <form method="POST" class="rounded-2xl border border-white/10 bg-[#14161a] p-6 space-y-4">
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">AI and FAQ</h1>
+
+    <form method="POST" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-4">
       {% csrf_token %}
-      <input type="text" name="question_topic" required placeholder="Topic (e.g. Availability, Tech Stack)" class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm" />
-      <textarea name="answer_guideline" rows="2" required placeholder="How the AI should answer..." class="w-full rounded-xl border border-white/10 bg-[#0e0f12] px-4 py-2 text-sm"></textarea>
-      <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-semibold text-zinc-950">Add FAQ Rule</button>
+      <h2 class="text-sm font-medium text-[#E8AA42]">Add FAQ Rule</h2>
+      <input type="text" name="question_topic" required placeholder="Topic (e.g. Availability, Tech Stack)"
+             class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+      <textarea name="answer_guideline" rows="3" required placeholder="How the AI should answer..."
+                class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
+      <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+        Add FAQ Rule
+      </button>
     </form>
+
     <div class="space-y-3">
       {% for rule in rules %}
-        <div class="flex items-center justify-between rounded-2xl border border-white/10 bg-[#14161a] p-5">
-          <div><h3 class="font-semibold">{{ rule.question_topic }}</h3><p class="text-xs text-zinc-400">{{ rule.answer_guideline }}</p></div>
-          <div class="flex items-center gap-3">
-            <button hx-post="{% url 'dashboard:toggle_visibility' 'faq' rule.id %}" hx-swap="outerHTML" class="rounded-full border px-3 py-1 text-xs font-semibold {% if rule.is_active %}bg-emerald-500/15 text-emerald-400 border-emerald-500/30{% else %}bg-zinc-800 text-zinc-400 border-white/10{% endif %}">
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
+          <div class="min-w-0 flex-1 space-y-1">
+            <h3 class="text-sm font-semibold text-[#F4F1EA]">{{ rule.question_topic }}</h3>
+            <p class="text-xs leading-relaxed text-[#8E929B]">{{ rule.answer_guideline }}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <button hx-post="{% url 'dashboard:toggle_visibility' 'faq' rule.id %}" hx-swap="outerHTML"
+                    class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if rule.is_active %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
               {% if rule.is_active %}Active{% else %}Paused{% endif %}
             </button>
             <a href="{% url 'dashboard:delete_faq' rule.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
           </div>
+        </div>
+      {% empty %}
+        <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
+          No FAQ rules added yet.
         </div>
       {% endfor %}
     </div>
