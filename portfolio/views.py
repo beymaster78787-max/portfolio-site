@@ -6,12 +6,24 @@ from django.http import HttpResponse
 from django.utils.html import escape
 from google import genai
 from .models import ChatbotRule
+import urllib.request
+import json
 
 def home_view(request):
     profile = Profile.objects.filter(is_visible=True).first()
     skills = Skill.objects.filter(is_visible=True)
     featured_projects = Project.objects.filter(is_visible=True, is_featured=True)
     services = Service.objects.filter(is_visible=True)
+    github_repos = []
+    if profile and profile.github_username:
+       try:
+           url = f'https://api.github.com/users/{profile.github_username}/repos?sort=updated&per_page=3'
+           req = urllib.request.Request(url, headers={'User-Agent': 'Django-Portfolio'})
+           with urllib.request.urlopen(req, timeout=5) as response:
+            github_repos = json.loads(response.read().decode('utf-8'))
+       except Exception:
+           github_repos = []
+    
 
     context = {
         'profile': profile,

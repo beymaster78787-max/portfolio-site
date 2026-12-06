@@ -264,6 +264,17 @@
           <span class="aspect-square rounded-[2px] {% if forloop.counter|divisibleby:7 %}bg-accent{% elif forloop.counter|divisibleby:5 %}bg-accent/70{% elif forloop.counter|divisibleby:3 %}bg-accent/40{% elif forloop.counter|divisibleby:2 %}bg-accent/20{% else %}bg-line/70{% endif %}"></span>
         {% endfor %}
       </div>
+      <div class="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
+        {% for repo in github_repos %}
+          <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer"
+             class="block rounded-xl border border-line bg-bg p-4 transition hover:border-accent">
+            <h4 class="truncate text-sm font-medium text-ink">{{ repo.name }}</h4>
+            <p class="mt-1 line-clamp-2 text-xs text-muted">{{ repo.description|default:"No description" }}</p>
+          </a>
+        {% empty %}
+          <p class="text-xs text-muted">No public repositories found.</p>
+        {% endfor %}
+      </div>
       <p class="text-[11px] text-muted">
         Open-source repositories and recent activity —
         <a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-accent">view profile on GitHub</a>.
