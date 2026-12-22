@@ -1,30 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ site_profile.full_name|default:"Hari." }}{% endblock %}</title>
-  <meta name="description" content="{% if site_profile %}{{ site_profile.headline }}{% else %}Developer portfolio{% endif %}" />
+  <title>{% block title %}{{ site_profile.full_name|title|default:"Hari" }}{% endblock %}</title>
+  <meta name="description" content="{% if site_profile %}{{ site_profile.headline }}{% else %}Personal developer portfolio{% endif %}" />
 
-  <!-- Apply saved theme before first paint (defaults to dark to match design) -->
+  <!-- Apply saved theme before first paint (defaults to warm paper light or saved preference) -->
   <script>
     (function () {
       var root = document.documentElement;
+      root.classList.add('js');
       try {
         var saved = localStorage.getItem('theme');
-        if (saved === 'light') {
-          root.classList.remove('dark');
-        } else {
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
           root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
         }
       } catch (e) {}
     })();
   </script>
 
-  <!-- Google Fonts: Playfair Display (Editorial Serif) & Inter (Clean Sans) -->
+  <!-- Fonts: Instrument Serif (editorial display), Inter (clean humanist body), JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN wired to theme tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,11 +43,13 @@
             muted: 'rgb(var(--muted) / <alpha-value>)',
             line: 'rgb(var(--line) / <alpha-value>)',
             accent: 'rgb(var(--accent) / <alpha-value>)',
+            'accent-btn': 'rgb(var(--accent-btn) / <alpha-value>)',
             'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
           },
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           },
         },
       },
@@ -56,121 +60,144 @@
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 
   <style>
-    /* ---------- Warm Ivory Light Mode & Deep Charcoal Dark Mode ---------- */
+    /* ---------- Honest Editorial Palette: Warm Cotton Paper & Graphite + Terracotta ---------- */
     :root {
-      --bg: 245 242 235;        /* warm ivory      #F5F2EB */
-      --bg-alt: 237 233 224;    /* warm linen band #EDE9E0 */
-      --surface: 251 249 244;   /* elevated cream  #FBF9F4 */
-      --ink: 24 23 21;          /* deep espresso   #181715 */
-      --muted: 107 102 93;      /* warm stone      #6B665D */
-      --line: 220 214 202;      /* hairline        #DCD6CA */
-      --accent: 214 147 42;     /* rich honey gold #D6932A */
-      --on-accent: 18 18 16;    /* dark ink        #121210 */
+      --bg: 244 241 234;          /* warm cotton paper   #F4F1EA */
+      --bg-alt: 235 230 220;      /* linen band          #EBE6DC */
+      --surface: 250 248 243;     /* card sheet          #FAF8F3 */
+      --ink: 27 26 24;            /* soft charcoal ink   #1B1A18 */
+      --muted: 105 100 92;        /* graphite grey       #69645C */
+      --line: 216 210 198;        /* pencil rule         #D8D2C6 */
+      --accent: 194 69 45;        /* terracotta ink      #C2452D */
+      --accent-btn: 194 69 45;    /* terracotta fill     #C2452D */
+      --on-accent: 252 250 246;   /* warm cream text     #FCFAF6 */
     }
     .dark {
-      --bg: 18 18 16;           /* deep charcoal   #121210 */
-      --bg-alt: 22 22 20;       /* subtle band     #161614 */
-      --surface: 24 24 22;      /* card surface    #181816 */
-      --ink: 244 241 234;       /* warm ivory ink  #F4F1EA */
-      --muted: 142 138 130;     /* warm muted grey #8E8A82 */
-      --line: 39 38 35;         /* hairline        #272623 */
-      --accent: 232 170 66;     /* honey-amber gold #E8AA42 */
-      --on-accent: 18 18 16;    /* deep charcoal   #121210 */
+      --bg: 20 20 19;             /* warm graphite       #141413 */
+      --bg-alt: 26 26 24;         /* deeper sheet        #1A1A18 */
+      --surface: 30 30 28;        /* card surface        #1E1E1C */
+      --ink: 239 236 229;         /* bone white ink      #EFECE5 */
+      --muted: 152 147 138;       /* warm ash            #98938A */
+      --line: 46 45 42;           /* subtle rule         #2E2D2A */
+      --accent: 226 106 82;       /* warm coral-clay     #E26A52 */
+      --accent-btn: 214 87 62;    /* terracotta button   #D6573E */
+      --on-accent: 252 250 246;   /* crisp cream         #FCFAF6 */
     }
 
     html, body { background: rgb(var(--bg)); color: rgb(var(--ink)); }
-    ::selection { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+    ::selection { background: rgb(var(--accent) / 0.22); color: rgb(var(--ink)); }
     summary::-webkit-details-marker { display: none; }
+
+    #site-header.is-scrolled {
+      background-color: rgb(var(--bg) / 0.92);
+      border-bottom-color: rgb(var(--line));
+      backdrop-filter: blur(10px);
+    }
 
     .htmx-indicator { display: none; }
     .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-flex; }
 
-    /* ---------- Intro Splash (Matches PDF Page 6) ---------- */
+    /* Clean human link underline */
+    .nav-link { position: relative; padding-bottom: 3px; }
+    .nav-link::after {
+      content: ""; position: absolute; left: 0; bottom: 0; height: 1.5px; width: 100%;
+      background: rgb(var(--accent));
+      transform: scaleX(0); transform-origin: right;
+      transition: transform 0.22s ease;
+    }
+    .nav-link:hover::after, .nav-link.is-active::after {
+      transform: scaleX(1); transform-origin: left;
+    }
+
+    .js [data-reveal] {
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition-delay: var(--d, 0ms);
+    }
+    .js [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fade-in-up 0.35s ease both; }
+
+    /* Session Intro */
     .intro-splash {
       position: fixed; inset: 0; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: #111318; color: #F4F1EA;
-      transition: opacity 0.65s ease, visibility 0.65s ease;
-      animation: intro-fade-out 0.65s ease 2.2s forwards;
+      background: rgb(var(--bg)); color: rgb(var(--ink));
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    .intro-splash.is-hidden {
-      opacity: 0; visibility: hidden; pointer-events: none;
-    }
-    @keyframes intro-fade-out {
-      to { opacity: 0; visibility: hidden; pointer-events: none; }
-    }
-    .intro-bar-track {
-      width: min(260px, 65vw); height: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden;
-    }
+    .intro-splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-bar-track { width: min(200px, 55vw); height: 1.5px; background: rgb(var(--line)); overflow: hidden; }
     .intro-bar-fill {
-      display: block; height: 100%; width: 100%; background: #E8AA42;
+      display: block; height: 100%; width: 100%; background: rgb(var(--accent));
       transform-origin: left; transform: scaleX(0);
-      animation: intro-progress 1.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+      animation: intro-progress 1.35s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
     }
-    @keyframes intro-progress {
-      to { transform: scaleX(1); }
+    @keyframes intro-progress { to { transform: scaleX(1); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+      .fade-up { animation: none; }
     }
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
 </head>
 <body class="bg-bg text-ink font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
-  {% with active=request.resolver_match.url_name brand=site_profile.motion_intro_name|default:"Hari." %}
+  {% with active=request.resolver_match.url_name raw_brand=site_profile.motion_intro_name|default:"Hari" %}
 
-  <!-- ============ Header (Matches PDF Top Bar) ============ -->
-  <header class="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-      <!-- Brand -->
-      <a href="{% url 'portfolio:home' %}" class="font-serif italic text-xl font-medium tracking-tight text-ink">
-        {{ brand }}
+  <!-- Subtle top reading hairline -->
+  <div aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-[2px] bg-transparent">
+    <div id="scroll-progress" class="h-full w-0 bg-accent transition-[width] duration-75"></div>
+  </div>
+
+  <!-- ============ Header ============ -->
+  <header id="site-header" class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-bg/75 backdrop-blur-sm transition-colors duration-200">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
+      <a href="{% url 'portfolio:home' %}" class="font-serif text-2xl tracking-normal text-ink">
+        {% if raw_brand|slice:"-1:" == "." %}{{ raw_brand|slice:":-1" }}{% else %}{{ raw_brand }}{% endif %}<span class="text-accent">.</span>
       </a>
 
-      <!-- Desktop Nav + Theme Toggle -->
-      <div class="flex items-center gap-6">
-        <nav class="hidden items-center gap-7 text-xs font-medium md:flex">
+      <div class="flex items-center gap-7">
+        <nav class="hidden items-center gap-7 text-[13px] md:flex">
           <a href="{% url 'portfolio:home' %}"
-             class="pb-1 transition {% if active == 'home' %}border-b-2 border-accent text-ink{% else %}text-muted hover:text-ink{% endif %}">
-            Home
+             class="nav-link transition {% if active == 'home' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
+            Index
           </a>
           <a href="{% url 'portfolio:projects' %}"
-             class="pb-1 transition {% if active == 'projects' %}border-b-2 border-accent text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="nav-link transition {% if active == 'projects' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Projects
           </a>
           <a href="{% url 'portfolio:services' %}"
-             class="pb-1 transition {% if active == 'services' %}border-b-2 border-accent text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="nav-link transition {% if active == 'services' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Services
           </a>
           <a href="{% url 'portfolio:contact' %}"
-             class="pb-1 transition {% if active == 'contact' %}border-b-2 border-accent text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="nav-link transition {% if active == 'contact' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Contact
           </a>
         </nav>
 
-        <!-- Light / Dark Toggle Button (PDF style) -->
-        <button id="theme-toggle" type="button"
-                class="rounded border border-line bg-surface/60 px-3 py-1.5 text-xs font-medium text-ink transition hover:border-accent">
-          <span class="hidden dark:inline">Light</span>
-          <span class="inline dark:hidden">Dark</span>
+        <button id="theme-toggle" type="button" aria-label="Switch theme"
+                class="border-b border-line pb-0.5 text-xs text-muted transition hover:border-ink hover:text-ink">
+          <span class="hidden dark:inline">Paper mode</span>
+          <span class="inline dark:hidden">Night mode</span>
         </button>
 
-        <!-- Mobile Menu Toggle -->
         <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false"
-                class="inline-flex h-8 w-8 items-center justify-center rounded border border-line text-ink md:hidden">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                class="inline-flex h-8 w-8 items-center justify-center border border-line text-ink md:hidden">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation -->
-    <nav id="mobile-menu" class="hidden border-t border-line bg-bg px-6 py-4 md:hidden">
+    <nav id="mobile-menu" class="hidden border-t border-line bg-bg px-6 py-4 sm:px-10 md:hidden">
       <div class="flex flex-col gap-3 text-sm">
-        <a href="{% url 'portfolio:home' %}" class="{% if active == 'home' %}font-semibold text-accent{% else %}text-muted{% endif %}">Home</a>
-        <a href="{% url 'portfolio:projects' %}" class="{% if active == 'projects' %}font-semibold text-accent{% else %}text-muted{% endif %}">Projects</a>
-        <a href="{% url 'portfolio:services' %}" class="{% if active == 'services' %}font-semibold text-accent{% else %}text-muted{% endif %}">Services</a>
-        <a href="{% url 'portfolio:contact' %}" class="{% if active == 'contact' %}font-semibold text-accent{% else %}text-muted{% endif %}">Contact</a>
+        <a href="{% url 'portfolio:home' %}" class="py-1 {% if active == 'home' %}font-medium text-accent{% else %}text-muted{% endif %}">Index</a>
+        <a href="{% url 'portfolio:projects' %}" class="py-1 {% if active == 'projects' %}font-medium text-accent{% else %}text-muted{% endif %}">Projects</a>
+        <a href="{% url 'portfolio:services' %}" class="py-1 {% if active == 'services' %}font-medium text-accent{% else %}text-muted{% endif %}">Services</a>
+        <a href="{% url 'portfolio:contact' %}" class="py-1 {% if active == 'contact' %}font-medium text-accent{% else %}text-muted{% endif %}">Contact</a>
       </div>
     </nav>
   </header>
@@ -180,61 +207,103 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- ============ Footer (Matches PDF "Thanks for reading.") ============ -->
+  <!-- ============ Footer ============ -->
   <footer class="border-t border-line bg-bg">
-    <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
-      <p class="font-serif italic text-base text-ink">Thanks for reading.</p>
-      <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-10 sm:flex-row sm:items-center sm:px-10">
+      <div class="flex items-center gap-4">
+        <p class="font-serif italic text-xl text-ink">Thanks for stopping by.</p>
+        {% if active == 'home' %}
+          <button type="button" onclick="if (window.replayIntro) window.replayIntro();"
+                  class="text-xs text-muted underline decoration-dotted underline-offset-4 transition hover:text-ink">
+            Replay intro
+          </button>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs text-muted">
         {% if site_profile and site_profile.email %}
           <a href="mailto:{{ site_profile.email }}" class="transition hover:text-ink">{{ site_profile.email }}</a>
+          <button type="button" onclick="copyEmail('{{ site_profile.email|escapejs }}')"
+                  class="underline decoration-line underline-offset-4 transition hover:text-accent">
+            copy
+          </button>
         {% endif %}
         {% if site_profile and site_profile.github_username %}
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/{{ site_profile.github_username }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">GitHub</a>
+          <span aria-hidden="true">/</span>
+          <a href="https://github.com/{{ site_profile.github_username }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">GitHub ↗</a>
         {% endif %}
-        {% if site_profile and site_profile.linkedin_url %}
-          <span aria-hidden="true">·</span>
-          <a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">LinkedIn</a>
-        {% endif %}
-        {% if not site_profile %}
-          <span>&copy; {% now "Y" %} Portfolio</span>
+        {% if site_profile and site_profile.linkedin_url and '127.0.0.1' not in site_profile.linkedin_url and 'localhost' not in site_profile.linkedin_url %}
+          <span aria-hidden="true">/</span>
+          <a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">LinkedIn ↗</a>
         {% endif %}
       </div>
     </div>
   </footer>
 
-  <!-- ============ Floating Ask AI Button & Drawer (Matches PDF) ============ -->
+  <!-- ============ Project Quick-View Modal ============ -->
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+    <div class="relative w-full max-w-xl overflow-hidden border border-line bg-surface shadow-2xl fade-up">
+      <div id="pm-visual" class="flex h-56 items-center justify-center overflow-hidden border-b border-line bg-bg-alt"></div>
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p id="pm-folder" class="text-xs text-muted"></p>
+            <h3 id="pm-title" class="mt-0.5 font-serif text-3xl font-normal text-ink"></h3>
+          </div>
+          <button type="button" onclick="closeProjectModal()" aria-label="Close modal"
+                  class="border border-line px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">
+            Close
+          </button>
+        </div>
+        <p id="pm-desc" class="text-sm leading-relaxed text-muted"></p>
+        <p id="pm-tags" class="text-xs text-ink/80 pt-1"></p>
+        <div id="pm-links" class="flex flex-wrap items-center gap-4 border-t border-line pt-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Copy Toast ============ -->
+  <div id="copy-toast"
+       class="pointer-events-none fixed bottom-5 left-5 z-50 translate-y-2 border border-line bg-surface px-3.5 py-2 text-xs text-ink opacity-0 shadow-md transition-all duration-200">
+    Copied email address
+  </div>
+
+  <!-- ============ Floating Ask AI Button & Drawer ============ -->
   <button id="ask-ai-btn" type="button" onclick="toggleAiDrawer()"
-          class="fixed bottom-5 right-5 z-40 rounded bg-accent px-4 py-2.5 text-xs font-semibold text-on-accent shadow-lg transition hover:brightness-105">
-    Ask AI
+          class="fixed bottom-5 right-5 z-40 border border-ink bg-ink px-4 py-2.5 text-xs font-medium text-bg shadow-md transition hover:bg-accent-btn hover:border-accent-btn hover:text-on-accent">
+    Ask a question
   </button>
 
-  <div id="ai-drawer" class="fixed bottom-16 right-4 z-50 hidden w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-line bg-surface shadow-2xl sm:right-5 sm:w-96">
-    <div class="flex items-center justify-between border-b border-line px-4 py-3">
+  <div id="ai-drawer" class="fixed bottom-16 right-4 z-50 hidden w-[calc(100vw-2rem)] flex-col overflow-hidden border border-line bg-surface shadow-2xl sm:right-5 sm:w-96 fade-up">
+    <div class="flex items-center justify-between border-b border-line bg-bg-alt/50 px-4 py-3">
       <div>
-        <p class="font-serif text-sm font-medium text-ink">Ask AI</p>
-        <p class="text-[11px] text-muted">Answers from live portfolio data</p>
+        <p class="font-serif text-lg leading-none text-ink">Quick Q&amp;A</p>
+        <p class="mt-1 text-[11px] text-muted">Answers from my projects &amp; bio</p>
       </div>
-      <button type="button" onclick="toggleAiDrawer(false)" aria-label="Close chat"
-              class="text-xs text-muted transition hover:text-ink">Close</button>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="resetAiChat()" class="text-[11px] text-muted transition hover:text-ink">Reset</button>
+        <button type="button" onclick="toggleAiDrawer(false)" aria-label="Close chat"
+                class="text-xs text-muted transition hover:text-ink">Close</button>
+      </div>
     </div>
 
     <div id="ai-messages" class="h-64 space-y-3 overflow-y-auto p-4 text-xs">
-      <div class="mr-auto max-w-[85%] rounded border border-line bg-bg px-3.5 py-2.5 leading-relaxed text-ink">
-        Hi! Ask me anything about skills, projects, services, or availability.
+      <div class="mr-auto max-w-[88%] border border-line bg-bg px-3.5 py-2.5 leading-relaxed text-ink">
+        Hi — curious about what I build, my stack, or whether I’m free for a project? Ask away.
       </div>
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        <button type="button" onclick="askQuickQuestion('What technologies do you work with?')"
-                class="rounded border border-line px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-ink">Tech stack?</button>
-        <button type="button" onclick="askQuickQuestion('What services do you offer?')"
-                class="rounded border border-line px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-ink">Services?</button>
-        <button type="button" onclick="askQuickQuestion('Tell me about your projects.')"
-                class="rounded border border-line px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-ink">Projects?</button>
+      <div id="ai-starters" class="flex flex-wrap gap-1.5 pt-1">
+        <button type="button" onclick="askQuickQuestion('What stack do you usually build with?')"
+                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">What stack do you use?</button>
+        <button type="button" onclick="askQuickQuestion('What kind of websites can you build?')"
+                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">What do you build?</button>
+        <button type="button" onclick="askQuickQuestion('Are you taking freelance work right now?')"
+                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">Are you available?</button>
       </div>
     </div>
 
-    <div id="ai-loading" class="htmx-indicator items-center gap-2 px-4 pb-2 text-[11px] text-muted">
-      <span class="h-1.5 w-1.5 animate-ping rounded-full bg-accent"></span> Thinking...
+    <div id="ai-loading" class="htmx-indicator items-center gap-2 border-t border-line/60 px-4 py-2 text-[11px] text-muted">
+      <span>Typing…</span>
     </div>
 
     <form id="ai-form"
@@ -242,13 +311,14 @@
           hx-target="#ai-messages"
           hx-swap="beforeend"
           hx-indicator="#ai-loading"
+          hx-on::before-request="var s = document.getElementById('ai-starters'); if (s) s.style.display = 'none';"
           hx-on::after-request="this.reset(); var b = document.getElementById('ai-messages'); if (b) b.scrollTop = b.scrollHeight;"
-          class="flex items-center gap-2 border-t border-line p-3">
+          class="flex items-center gap-2 border-t border-line p-3 bg-surface">
       {% csrf_token %}
-      <input id="ai-input" type="text" name="message" required placeholder="Ask a question..."
-             class="flex-1 rounded border border-line bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none" />
-      <button type="submit" class="rounded bg-accent px-3.5 py-2 text-xs font-semibold text-on-accent transition hover:brightness-105">
-        Send
+      <input id="ai-input" type="text" name="message" required placeholder="Write a question..."
+             class="flex-1 border border-line bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none" />
+      <button type="submit" class="bg-accent-btn px-3.5 py-2 text-xs font-medium text-on-accent transition hover:opacity-90">
+        Ask
       </button>
     </form>
   </div>
@@ -272,7 +342,133 @@
           menuBtn.setAttribute('aria-expanded', String(open));
         });
       }
+
+      var header = document.getElementById('site-header');
+      var bar = document.getElementById('scroll-progress');
+      function onScroll() {
+        var y = window.scrollY || 0;
+        if (header) header.classList.toggle('is-scrolled', y > 20);
+        if (bar) {
+          var h = document.documentElement.scrollHeight - window.innerHeight;
+          bar.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + '%';
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      function initReveals(rootEl) {
+        var els = (rootEl || document).querySelectorAll('[data-reveal]:not(.is-visible)');
+        if (!('IntersectionObserver' in window)) {
+          els.forEach(function (el) { el.classList.add('is-visible'); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+        els.forEach(function (el) { io.observe(el); });
+      }
+      initReveals(document);
+      document.body.addEventListener('htmx:afterSwap', function (evt) {
+        initReveals(evt.target);
+      });
+
+      var modal = document.getElementById('project-modal');
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeProjectModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeProjectModal();
+          toggleAiDrawer(false);
+        }
+      });
     })();
+
+    function copyEmail(email) {
+      if (!email) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email);
+      }
+      var toast = document.getElementById('copy-toast');
+      if (toast) {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2000);
+      }
+    }
+
+    function openProjectModal(btn) {
+      var modal = document.getElementById('project-modal');
+      if (!modal || !btn) return;
+      var d = btn.dataset;
+      document.getElementById('pm-title').textContent = d.title || '';
+      document.getElementById('pm-folder').textContent = d.folder || '';
+      document.getElementById('pm-desc').textContent = d.desc || '';
+
+      var vis = document.getElementById('pm-visual');
+      vis.innerHTML = '';
+      if (d.image) {
+        var img = document.createElement('img');
+        img.src = d.image;
+        img.alt = d.title || '';
+        img.className = 'h-full w-full object-cover';
+        vis.appendChild(img);
+      } else {
+        var span = document.createElement('span');
+        span.className = 'px-6 text-center font-serif italic text-5xl text-ink';
+        span.textContent = d.title || '';
+        vis.appendChild(span);
+      }
+
+      var tagsBox = document.getElementById('pm-tags');
+      var parts = (d.stack || '').replace(/·/g, ',').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      tagsBox.textContent = parts.length ? 'Built with ' + parts.join(', ') : '';
+
+      var linksBox = document.getElementById('pm-links');
+      linksBox.innerHTML = '';
+      if (d.live) {
+        var a1 = document.createElement('a');
+        a1.href = d.live;
+        a1.target = '_blank';
+        a1.rel = 'noopener noreferrer';
+        a1.className = 'bg-accent-btn px-4 py-2 text-xs font-medium text-on-accent transition hover:opacity-90';
+        a1.textContent = 'Open live site ↗';
+        linksBox.appendChild(a1);
+      }
+      if (d.github) {
+        var a2 = document.createElement('a');
+        a2.href = d.github;
+        a2.target = '_blank';
+        a2.rel = 'noopener noreferrer';
+        a2.className = 'border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:text-accent hover:border-accent';
+        a2.textContent = 'Source on GitHub ↗';
+        linksBox.appendChild(a2);
+      }
+      if (!d.live && !d.github) {
+        var note = document.createElement('span');
+        note.className = 'text-xs text-muted';
+        note.textContent = 'Reach out on the contact form if you’d like a walkthrough.';
+        linksBox.appendChild(note);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      var modal = document.getElementById('project-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
     function toggleAiDrawer(force) {
       var drawer = document.getElementById('ai-drawer');
@@ -284,6 +480,14 @@
         var input = document.getElementById('ai-input');
         if (input) setTimeout(function () { input.focus(); }, 50);
       }
+    }
+
+    function resetAiChat() {
+      var box = document.getElementById('ai-messages');
+      if (!box) return;
+      Array.from(box.children).slice(2).forEach(function (el) { el.remove(); });
+      var starters = document.getElementById('ai-starters');
+      if (starters) starters.style.display = '';
     }
 
     function askQuickQuestion(text) {

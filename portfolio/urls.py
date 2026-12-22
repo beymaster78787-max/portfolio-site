@@ -9,4 +9,5 @@ urlpatterns = [
     path('services/', views.services_view, name='services'),
     path('contact/', views.contact_view, name='contact'),
     path('api/ask-ai/', views.ask_ai_view, name='ask_ai'),
+    path('api/github-activity/', views.github_activity_view, name='github_activity'),
 ]

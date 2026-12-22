@@ -8,10 +8,13 @@
 
     <form method="POST" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-4">
       {% csrf_token %}
-      <h2 class="text-sm font-medium text-[#E8AA42]">Add FAQ Rule</h2>
-      <input type="text" name="question_topic" required placeholder="Topic (e.g. Availability, Tech Stack)"
+      <div>
+        <h2 class="text-sm font-semibold text-[#E8AA42]">Add FAQ Guideline</h2>
+        <p class="mt-0.5 text-xs text-[#8E929B]">Teach the floating Ask AI assistant how to answer specific visitor questions.</p>
+      </div>
+      <input type="text" name="question_topic" required placeholder="Topic (e.g. Availability, Timeline, Tech Stack)"
              class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
-      <textarea name="answer_guideline" rows="3" required placeholder="How the AI should answer..."
+      <textarea name="answer_guideline" rows="3" required placeholder="How the assistant should respond..."
                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
       <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
         Add FAQ Rule
@@ -20,19 +23,34 @@
 
     <div class="space-y-3">
       {% for rule in rules %}
-        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
-          <div class="min-w-0 flex-1 space-y-1">
-            <h3 class="text-sm font-semibold text-[#F4F1EA]">{{ rule.question_topic }}</h3>
-            <p class="text-xs leading-relaxed text-[#8E929B]">{{ rule.answer_guideline }}</p>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <button hx-post="{% url 'dashboard:toggle_visibility' 'faq' rule.id %}" hx-swap="outerHTML"
-                    class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if rule.is_active %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
-              {% if rule.is_active %}Active{% else %}Paused{% endif %}
-            </button>
-            <a href="{% url 'dashboard:delete_faq' rule.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
-          </div>
-        </div>
+        <details class="rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
+          <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-1">
+              <h3 class="text-sm font-semibold text-[#F4F1EA]">{{ rule.question_topic }}</h3>
+              <p class="text-xs leading-relaxed text-[#8E929B]">{{ rule.answer_guideline }}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0" onclick="event.stopPropagation()">
+              <button hx-post="{% url 'dashboard:toggle_visibility' 'faq' rule.id %}" hx-swap="outerHTML"
+                      class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if rule.is_active %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+                {% if rule.is_active %}Active{% else %}Paused{% endif %}
+              </button>
+              <span onclick="this.closest('details').open = !this.closest('details').open"
+                    class="cursor-pointer text-xs text-[#E8AA42] hover:underline">Edit</span>
+              <a href="{% url 'dashboard:delete_faq' rule.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
+            </div>
+          </summary>
+
+          <form method="POST" action="{% url 'dashboard:edit_faq' rule.id %}" class="mt-4 space-y-3 border-t border-white/[0.07] pt-4">
+            {% csrf_token %}
+            <input type="text" name="question_topic" value="{{ rule.question_topic }}" required
+                   class="w-full rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+            <textarea name="answer_guideline" rows="3" required
+                      class="w-full rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none">{{ rule.answer_guideline }}</textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="rounded-lg bg-[#E8AA42] px-4 py-2 text-xs font-semibold text-[#111318]">Update Rule</button>
+            </div>
+          </form>
+        </details>
       {% empty %}
         <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
           No FAQ rules added yet.

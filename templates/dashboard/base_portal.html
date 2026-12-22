@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Portal — Admin Dashboard{% endblock %}</title>
+  <title>{% block title %}Portal — Portfolio Dashboard{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -14,8 +14,8 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             amber: {
@@ -27,9 +27,12 @@
           }
         }
       }
-    }
+    };
   </script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    summary::-webkit-details-marker { display: none; }
+  </style>
 </head>
 <body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex flex-col md:flex-row" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 
@@ -41,8 +44,8 @@
           Portal
         </a>
         <a href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer"
-           class="text-[11px] text-[#8E929B] hover:text-[#E8AA42] transition">
-          View site ↗
+           class="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-[#8E929B] hover:border-[#E8AA42]/60 hover:text-[#E8AA42] transition">
+          Live site ↗
         </a>
       </div>
 
@@ -79,7 +82,7 @@
     <form method="POST" action="{% url 'dashboard:logout' %}" class="mt-6 pt-5 border-t border-white/[0.07]">
       {% csrf_token %}
       <button type="submit"
-              class="w-full rounded-lg border border-white/10 py-2.5 text-xs font-medium text-[#8E929B] hover:border-white/25 hover:text-white transition">
+              class="w-full rounded-full border border-white/10 py-2.5 text-xs font-medium text-[#8E929B] hover:border-white/25 hover:text-white transition">
         Sign out
       </button>
     </form>

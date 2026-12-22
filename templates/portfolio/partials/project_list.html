@@ -1,52 +1,81 @@
 {% if projects %}
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-    {% for project in projects %}
-      <article class="group flex flex-col justify-between overflow-hidden rounded-[4px] border border-line bg-surface transition hover:border-accent/60">
-        <div>
-          <!-- Top Visual Panel (Matches PDF Page 4) -->
-          <div class="flex h-44 items-center justify-center overflow-hidden border-b border-line bg-bg-alt">
-            {% if project.image %}
-              <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy"
-                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            {% else %}
-              <span class="px-4 text-center font-serif italic text-3xl text-accent">
-                {{ project.title|truncatewords:2 }}
-              </span>
-            {% endif %}
-          </div>
-
-          <!-- Bottom Details -->
-          <div class="p-6 space-y-2.5">
-            {% if project.folder %}
-              <p class="text-[11px] text-accent">{{ project.folder.name }}</p>
-            {% endif %}
-            <h2 class="font-serif text-xl font-normal text-ink">{{ project.title }}</h2>
-            <p class="text-xs leading-relaxed text-muted">{{ project.short_description }}</p>
-          </div>
-        </div>
-
-        <div class="border-t border-line px-6 py-4 space-y-2.5">
-          {% if project.tech_stack %}
-            <p class="text-[11px] text-muted">{{ project.tech_stack }}</p>
-          {% endif %}
-          {% if project.live_url or project.github_url %}
-            <div class="flex items-center gap-4 text-xs font-medium">
-              {% if project.live_url %}
-                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
-                   class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live Demo</a>
+  <div class="space-y-6">
+    <div class="grid grid-cols-1 gap-7 md:grid-cols-3">
+      {% for project in projects %}
+        <article class="group flex flex-col justify-between border border-line bg-surface transition hover:border-ink fade-up">
+          <div>
+            <button type="button"
+                    onclick="openProjectModal(this)"
+                    data-title="{{ project.title }}"
+                    data-folder="{% if project.folder %}{{ project.folder.name }}{% endif %}"
+                    data-desc="{{ project.short_description }}"
+                    data-stack="{{ project.tech_stack }}"
+                    data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
+                    data-live="{{ project.live_url }}"
+                    data-github="{{ project.github_url }}"
+                    class="flex h-48 w-full items-center justify-center overflow-hidden border-b border-line bg-bg-alt text-left focus:outline-none">
+              {% if project.image %}
+                <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy"
+                     class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+              {% else %}
+                <span class="px-5 text-center font-serif italic text-4xl text-ink transition group-hover:text-accent">
+                  {{ project.title|truncatewords:2 }}
+                </span>
               {% endif %}
-              {% if project.github_url %}
-                <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                   class="border-b border-line pb-0.5 text-muted transition hover:border-accent hover:text-ink">GitHub</a>
+            </button>
+
+            <div class="p-6 space-y-2">
+              {% if project.folder %}
+                <p class="text-xs text-muted">{{ project.folder.name }}</p>
               {% endif %}
+              <h2 class="font-serif text-2xl font-normal text-ink">{{ project.title }}</h2>
+              <p class="line-clamp-3 text-xs sm:text-sm leading-relaxed text-muted">{{ project.short_description }}</p>
             </div>
-          {% endif %}
-        </div>
-      </article>
-    {% endfor %}
+          </div>
+
+          <div class="border-t border-line px-6 py-4 space-y-3">
+            {% if project.tech_list %}
+              <p class="truncate text-xs text-muted">
+                {% for tech in project.tech_list %}{{ tech }}{% if not forloop.last %} · {% endif %}{% endfor %}
+              </p>
+            {% endif %}
+
+            <div class="flex items-center justify-between text-xs font-medium">
+              <div class="flex items-center gap-4">
+                {% if project.live_url %}
+                  <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
+                     class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live ↗</a>
+                {% endif %}
+                {% if project.github_url %}
+                  <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
+                     class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">GitHub ↗</a>
+                {% endif %}
+              </div>
+              <button type="button"
+                      onclick="openProjectModal(this)"
+                      data-title="{{ project.title }}"
+                      data-folder="{% if project.folder %}{{ project.folder.name }}{% endif %}"
+                      data-desc="{{ project.short_description }}"
+                      data-stack="{{ project.tech_stack }}"
+                      data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
+                      data-live="{{ project.live_url }}"
+                      data-github="{{ project.github_url }}"
+                      class="text-xs text-muted transition hover:text-ink">
+                Read notes →
+              </button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <p class="text-xs text-muted">
+      {{ projects|length }} project{{ projects|length|pluralize }} — click any card for notes and links.
+    </p>
   </div>
 {% else %}
-  <div class="rounded-[4px] border border-dashed border-line bg-surface p-12 text-center text-xs text-muted">
-    No projects found in this folder yet.
+  <div class="border border-dashed border-line bg-surface p-12 text-center space-y-2">
+    <p class="font-serif text-2xl text-ink">Nothing here yet.</p>
+    <p class="text-xs text-muted">Try clearing the filter or switching categories.</p>
   </div>
 {% endif %}

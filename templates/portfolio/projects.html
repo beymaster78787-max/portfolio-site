@@ -1,34 +1,49 @@
 {% extends 'base.html' %}
 
-{% block title %}Projects — {{ site_profile.full_name|default:"Hari." }}{% endblock %}
+{% block title %}Projects — {{ site_profile.full_name|title|default:"Hari" }}{% endblock %}
 
 {% block content %}
-<section class="mx-auto max-w-5xl px-6 py-16 space-y-8">
-  <h1 class="font-serif text-4xl sm:text-5xl font-normal text-ink">Projects</h1>
-
-  <!-- Filter Tabs (Matches PDF Page 4) -->
-  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
-    <div class="flex flex-wrap gap-2 text-xs font-medium">
-      <button type="button" data-filter-btn onclick="setActiveFilter(this)"
-              hx-get="{% url 'portfolio:projects' %}?folder=all" hx-target="#project-grid" hx-push-url="true" hx-indicator="#projects-loading"
-              class="rounded-[4px] border px-4 py-2 transition {% if selected_folder == 'all' %}border-accent bg-accent text-on-accent font-semibold{% else %}border-line bg-surface text-muted hover:border-accent hover:text-ink{% endif %}">
-        All
-      </button>
-      {% for folder in folders %}
-        <button type="button" data-filter-btn onclick="setActiveFilter(this)"
-                hx-get="{% url 'portfolio:projects' %}?folder={{ folder.slug }}" hx-target="#project-grid" hx-push-url="true" hx-indicator="#projects-loading"
-                class="rounded-[4px] border px-4 py-2 transition {% if selected_folder == folder.slug %}border-accent bg-accent text-on-accent font-semibold{% else %}border-line bg-surface text-muted hover:border-accent hover:text-ink{% endif %}">
-          {{ folder.name }}
-        </button>
-      {% endfor %}
+<section class="border-b border-line bg-bg pt-28 pb-12">
+  <div class="mx-auto max-w-6xl px-6 sm:px-10 space-y-8">
+    <div class="max-w-xl space-y-2 fade-up">
+      <h1 class="font-serif text-5xl sm:text-6xl font-normal text-ink">Projects</h1>
+      <p class="text-sm leading-relaxed text-muted">
+        Websites, tools, and experiments I’ve designed and built.
+      </p>
     </div>
 
-    <div id="projects-loading" class="htmx-indicator items-center gap-2 text-xs text-muted">
-      <span class="h-1.5 w-1.5 animate-ping rounded-full bg-accent"></span> Loading...
+    <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap gap-5 text-xs">
+        <button type="button" data-filter-btn data-folder="all" onclick="selectFolderFilter(this, 'all')"
+                class="border-b pb-1.5 transition {% if selected_folder == 'all' %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+          All work
+        </button>
+        {% for folder in folders %}
+          <button type="button" data-filter-btn data-folder="{{ folder.slug }}" onclick="selectFolderFilter(this, '{{ folder.slug|escapejs }}')"
+                  class="border-b pb-1.5 transition {% if selected_folder == folder.slug %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+            {{ folder.name }}
+          </button>
+        {% endfor %}
+      </div>
+
+      <form id="project-filter-form"
+            hx-get="{% url 'portfolio:projects' %}"
+            hx-target="#project-grid"
+            hx-push-url="true"
+            hx-indicator="#projects-loading"
+            hx-trigger="submit, keyup changed delay:250ms from:#project-search, search from:#project-search"
+            class="flex items-center gap-3">
+        <input type="hidden" id="folder-input" name="folder" value="{{ selected_folder }}" />
+        <input id="project-search" type="search" name="q" value="{{ search_query }}"
+               placeholder="Filter by title or stack..."
+               class="w-full sm:w-56 border-b border-line bg-transparent py-1.5 text-xs text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none transition" />
+        <span id="projects-loading" class="htmx-indicator text-xs text-muted">…</span>
+      </form>
     </div>
   </div>
+</section>
 
-  <!-- HTMX Target Grid -->
+<section class="mx-auto max-w-6xl px-6 py-16 sm:px-10">
   <div id="project-grid">
     {% include 'portfolio/partials/project_list.html' %}
   </div>
@@ -37,15 +52,26 @@
 
 {% block scripts %}
 <script>
-  function setActiveFilter(btn) {
-    var on = ['border-accent', 'bg-accent', 'text-on-accent', 'font-semibold'];
-    var off = ['border-line', 'bg-surface', 'text-muted', 'hover:border-accent', 'hover:text-ink'];
+  function selectFolderFilter(btn, slug) {
+    var on = ['border-accent', 'text-ink', 'font-medium'];
+    var off = ['border-transparent', 'text-muted', 'hover:text-ink'];
     document.querySelectorAll('[data-filter-btn]').forEach(function (b) {
       b.classList.remove.apply(b.classList, on);
       b.classList.add.apply(b.classList, off);
     });
     btn.classList.remove.apply(btn.classList, off);
     btn.classList.add.apply(btn.classList, on);
+
+    var folderInput = document.getElementById('folder-input');
+    var form = document.getElementById('project-filter-form');
+    if (folderInput && form) {
+      folderInput.value = slug;
+      if (window.htmx) {
+        htmx.trigger(form, 'submit');
+      } else {
+        form.submit();
+      }
+    }
   }
 </script>
 {% endblock %}

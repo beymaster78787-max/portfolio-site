@@ -8,15 +8,22 @@
 
     <form method="POST" class="rounded-xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-4">
       {% csrf_token %}
-      <h2 class="text-sm font-medium text-[#E8AA42]">Add Service</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="text" name="title" required placeholder="Service Title"
-               class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
-        <input type="text" name="icon_name" placeholder="Label (optional, e.g. Starter, Business)"
-               class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+      <div>
+        <h2 class="text-sm font-semibold text-[#E8AA42]">Add Service</h2>
+        <p class="mt-0.5 text-xs text-[#8E929B]">Type `Recommended` in the label box to highlight a tier with a gold frame.</p>
       </div>
-      <textarea name="description" rows="3" required placeholder="Description..."
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input type="text" name="title" required placeholder="Service Title (e.g. Business)"
+               class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="text" name="icon_name" placeholder="Label (optional, e.g. Recommended)"
+               class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="number" name="order" value="0" placeholder="Order"
+               class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+      </div>
+      <textarea name="description" rows="2" required placeholder="Short summary (e.g. A multi-page site you can edit yourself.)"
                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
+      <textarea name="features" rows="3" placeholder="Included bullet points — one per line (optional):&#10;Up to 5 pages&#10;Private admin panel&#10;Basic SEO"
+                class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-xs text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
       <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
         Add Service
       </button>
@@ -24,19 +31,47 @@
 
     <div class="space-y-3">
       {% for service in services %}
-        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
-          <div class="min-w-0 flex-1 space-y-1">
-            <h3 class="text-sm font-semibold text-[#F4F1EA]">{{ service.title }}</h3>
-            <p class="text-xs leading-relaxed text-[#8E929B]">{{ service.description }}</p>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <button hx-post="{% url 'dashboard:toggle_visibility' 'service' service.id %}" hx-swap="outerHTML"
-                    class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if service.is_visible %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
-              {% if service.is_visible %}Visible{% else %}Hidden{% endif %}
-            </button>
-            <a href="{% url 'dashboard:delete_service' service.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
-          </div>
-        </div>
+        <details class="rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
+          <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-semibold text-[#F4F1EA]">{{ service.title }}</h3>
+                {% if service.icon_name %}
+                  <span class="rounded-full bg-[#E8AA42]/15 px-2 py-0.5 text-[10px] font-medium text-[#E8AA42]">{{ service.icon_name }}</span>
+                {% endif %}
+              </div>
+              <p class="text-xs leading-relaxed text-[#8E929B]">{{ service.description }}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0" onclick="event.stopPropagation()">
+              <button hx-post="{% url 'dashboard:toggle_visibility' 'service' service.id %}" hx-swap="outerHTML"
+                      class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if service.is_visible %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+                {% if service.is_visible %}Visible{% else %}Hidden{% endif %}
+              </button>
+              <span onclick="this.closest('details').open = !this.closest('details').open"
+                    class="cursor-pointer text-xs text-[#E8AA42] hover:underline">Edit</span>
+              <a href="{% url 'dashboard:delete_service' service.id %}" class="text-xs text-red-400 hover:underline">Delete</a>
+            </div>
+          </summary>
+
+          <form method="POST" action="{% url 'dashboard:edit_service' service.id %}" class="mt-4 space-y-3 border-t border-white/[0.07] pt-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <input type="text" name="title" value="{{ service.title }}" required
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <input type="text" name="icon_name" value="{{ service.icon_name }}" placeholder="Label"
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <input type="number" name="order" value="{{ service.order }}"
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+            </div>
+            <textarea name="description" rows="2" required
+                      class="w-full rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none">{{ service.description }}</textarea>
+            <textarea name="features" rows="3" placeholder="One feature per line..."
+                      class="w-full rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none">{{ service.features }}</textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="rounded-lg bg-[#E8AA42] px-4 py-2 text-xs font-semibold text-[#111318]">Update Service</button>
+            </div>
+          </form>
+        </details>
       {% empty %}
         <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
           No services added yet.

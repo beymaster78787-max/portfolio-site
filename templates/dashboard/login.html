@@ -6,7 +6,7 @@
   <title>Sign in — Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -14,18 +14,17 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           }
         }
       }
-    }
+    };
   </script>
 </head>
 <body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex items-center justify-center p-6">
   <div class="w-full max-w-sm space-y-5">
-    <!-- Login Card (Matches PDF Page 10) -->
-    <div class="rounded-xl border border-white/[0.08] bg-[#161920] p-8 space-y-6">
+    <div class="rounded-2xl border border-white/[0.08] bg-[#161920] p-8 space-y-6">
       <h1 class="font-serif text-3xl font-normal text-[#F4F1EA]">Sign in</h1>
 
       {% if form.errors %}
