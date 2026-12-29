@@ -1,712 +1,117 @@
 {% extends 'base.html' %}
+{% load static images %}
 
-{% block title %}{% if profile %}{{ profile.full_name|title }} — Portfolio{% else %}Hari — Portfolio{% endif %}{% endblock %}
+{% block title %}{{ profile.full_name|title|default:"Portfolio" }}, web developer{% endblock %}
+{% block head %}<script src="{% static 'js/demos.js' %}?v={{ asset_version }}" defer></script>{% endblock %}
 
 {% block content %}
-
-{# ================= INTRO SPLASH (Once per session, quiet & human) ================= #}
-{% with raw_intro=profile.motion_intro_name|default:"Hari" %}
-<div id="intro-splash" class="intro-splash" role="presentation" onclick="skipIntro()">
-  <script>
-    (function () {
-      try {
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (sessionStorage.getItem('portfolio_intro_seen') === '1' || reduced) {
-          document.getElementById('intro-splash').style.display = 'none';
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <p class="font-serif text-7xl sm:text-8xl font-normal text-ink">
-    {% if raw_intro|slice:"-1:" == "." %}{{ raw_intro|slice:":-1" }}{% else %}{{ raw_intro }}{% endif %}<span class="text-accent">.</span>
+<section class="hero wrap">
+  <h1>{% if profile.hero_title %}{{ profile.hero_title }} {{ profile.hero_highlight }}{% else %}I build websites that do real work.{% endif %}</h1>
+  <p class="lead">
+    {% if profile %}I’m {{ profile.full_name|title }}{% if profile.location %}, a web developer in {{ profile.location }}{% else %}, a web developer{% endif %}.{% endif %}
+    {% if demo_projects %}These are small working models of sites I’ve built. Go ahead and use them.{% endif %}
   </p>
-  <div class="intro-bar-track mt-6">
-    <span id="intro-bar-fill" class="intro-bar-fill"></span>
-  </div>
-  <button type="button" onclick="skipIntro()"
-          class="mt-5 text-xs text-muted underline underline-offset-4 transition hover:text-ink">
-    Skip intro
-  </button>
-</div>
-{% endwith %}
+</section>
 
-{# ================= 1. INTERACTIVE FULL-PAGE FRONT BANNER (100svh, zero badges) ================= #}
-<section class="relative flex min-h-[100svh] w-full flex-col justify-between border-b border-line bg-bg pt-20">
-  <div class="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-8 sm:px-10">
-    {% if profile %}
-      <div class="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-
-        <!-- Right Interactive Stage (Photo / Work Preview / Quick Note — up top on mobile) -->
-        <div class="lg:order-2 lg:col-span-5 fade-up">
-          <div class="mx-auto w-full max-w-sm lg:max-w-none space-y-3">
-            <!-- Interactive Mode Switcher -->
-            <div class="flex items-center justify-between border-b border-line pb-2 text-xs">
-              <div class="flex items-center gap-5" role="tablist" aria-label="First page view">
-                <button type="button" role="tab" data-hero-tab="photo" onclick="switchHeroTab('photo')"
-                        class="hero-tab font-medium text-ink border-b-[1.5px] border-accent pb-2 -mb-[9px] transition">
-                  Portrait
-                </button>
-                <button type="button" role="tab" data-hero-tab="work" onclick="switchHeroTab('work')"
-                        class="hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
-                  Work
-                </button>
-                <button type="button" role="tab" data-hero-tab="note" onclick="switchHeroTab('note')"
-                        class="hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
-                  Say hi
-                </button>
-              </div>
-              <span class="hidden sm:inline font-mono text-[10px] text-muted">1 · 2 · 3</span>
-            </div>
-
-            <!-- Panel 1: Tactile Editorial Portrait -->
-            <div id="hero-panel-photo" data-hero-panel="photo" class="space-y-2.5 pt-1">
-              <div id="portrait-card"
-                   class="aspect-[4/5] max-h-[56svh] w-full overflow-hidden border border-line bg-surface transition-transform duration-200 ease-out flex items-center justify-center">
-                {% if profile.profile_image %}
-                  <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name|title }}"
-                       class="h-full w-full object-cover" />
-                {% else %}
-                  <span class="font-serif italic text-3xl text-muted">{{ profile.full_name|title }}</span>
-                {% endif %}
-              </div>
-              <div class="flex items-baseline justify-between text-xs text-muted">
-                <p class="font-serif italic text-base text-ink">{{ profile.full_name|title }}</p>
-                <p>{{ profile.location|default:profile.availability|default:"Open to projects" }}</p>
-              </div>
-            </div>
-
-            <!-- Panel 2: Interactive Work Deck right on the first screen -->
-            <div id="hero-panel-work" data-hero-panel="work" class="hidden pt-1 fade-up">
-              <div class="flex min-h-[340px] flex-col justify-between border border-line bg-surface p-6">
-                {% if featured_projects %}
-                  <div class="space-y-4">
-                    <div class="flex items-center justify-between text-xs text-muted">
-                      <span>Recent work</span>
-                      <a href="{% url 'portfolio:projects' %}" class="underline underline-offset-4 hover:text-ink">Full archive →</a>
-                    </div>
-                    <div class="divide-y divide-line border-y border-line">
-                      {% for project in featured_projects|slice:":3" %}
-                        <button type="button"
-                                onclick="openProjectModal(this)"
-                                data-title="{{ project.title }}"
-                                data-folder="{% if project.folder %}{{ project.folder.name }}{% endif %}"
-                                data-desc="{{ project.short_description }}"
-                                data-stack="{{ project.tech_stack }}"
-                                data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
-                                data-live="{{ project.live_url }}"
-                                data-github="{{ project.github_url }}"
-                                class="group flex w-full items-baseline justify-between gap-3 py-3.5 text-left transition">
-                          <div>
-                            <p class="font-serif text-xl text-ink group-hover:text-accent transition">{{ project.title }}</p>
-                            <p class="mt-0.5 line-clamp-1 text-xs text-muted">{{ project.short_description }}</p>
-                          </div>
-                          <span class="shrink-0 text-xs text-muted group-hover:translate-x-0.5 group-hover:text-accent transition">↗</span>
-                        </button>
-                      {% endfor %}
-                    </div>
-                  </div>
-                  <p class="pt-4 text-[11px] text-muted">Click any title to inspect stack and links.</p>
-                {% else %}
-                  <div class="my-auto text-center space-y-2 py-12">
-                    <p class="font-serif text-2xl text-ink">Projects coming soon</p>
-                    <p class="text-xs text-muted">Mark a project as Visible in the portal to preview it right here.</p>
-                  </div>
-                {% endif %}
-              </div>
-            </div>
-
-            <!-- Panel 3: Instant Note / Quick Contact right on the first screen -->
-            <div id="hero-panel-note" data-hero-panel="note" class="hidden pt-1 fade-up">
-              <div class="border border-line bg-surface p-6 space-y-4">
-                <div class="flex items-baseline justify-between">
-                  <p class="font-serif text-2xl text-ink">Send a quick note</p>
-                  {% if profile.email %}
-                    <button type="button" onclick="copyEmail('{{ profile.email|escapejs }}')"
-                            class="text-xs text-muted underline underline-offset-4 hover:text-accent">
-                      Copy email
-                    </button>
-                  {% endif %}
-                </div>
-
-                <div id="hero-note-response"></div>
-
-                <form method="POST" action="{% url 'portfolio:contact' %}"
-                      hx-post="{% url 'portfolio:contact' %}"
-                      hx-target="#hero-note-response"
-                      hx-swap="innerHTML"
-                      hx-on::after-request="if (event.detail.successful) this.reset()"
-                      class="space-y-3.5">
-                  {% csrf_token %}
-                  <input type="hidden" name="service_interest" value="Quick note from home banner" />
-                  <input type="text" name="name" required placeholder="Your name"
-                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none" />
-                  <input type="email" name="email" required placeholder="Your email"
-                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none" />
-                  <textarea name="message" rows="3" required placeholder="What are you working on?"
-                            class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"></textarea>
-                  <button type="submit"
-                          class="w-full bg-accent-btn py-2.5 text-xs font-medium text-on-accent transition hover:opacity-90">
-                    Send note
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Left Editorial Headline & Interactive Stack Explorer -->
-        <div class="lg:order-1 lg:col-span-7 space-y-7 fade-up">
-          <p class="text-sm text-muted">
-            {{ profile.headline }}
-          </p>
-
-          <h1 class="font-serif text-[clamp(3.1rem,6.8vw,5.6rem)] font-normal leading-[0.98] tracking-tight text-ink">
-            {% if profile.hero_title %}
-              {{ profile.hero_title }}{% if profile.hero_highlight %} <em class="italic text-accent">{{ profile.hero_highlight }}</em>{% endif %}
-            {% else %}
-              I build websites<br class="hidden sm:inline" /> that do <em class="italic text-accent">real work.</em>
-            {% endif %}
-          </h1>
-
-          <p class="max-w-xl text-base leading-relaxed text-muted">
-            I’m <span class="text-ink">{{ profile.full_name|title }}</span> — {{ profile.bio|truncatewords:36 }}
-          </p>
-
-          <div class="flex flex-wrap items-center gap-4 pt-1">
-            <a href="#work"
-               class="bg-accent-btn px-6 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
-              See my work
-            </a>
-
-            {% if profile.resume %}
-              <a href="{{ profile.resume.url }}" target="_blank" rel="noopener noreferrer"
-                 class="border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
-                Download resume ↓
-              </a>
-            {% else %}
-              <button type="button" onclick="switchHeroTab('note')"
-                      class="border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
-                Write to me
-              </button>
-            {% endif %}
-          </div>
-
-          <!-- Interactive Inline Workbench: click/hover any tool to inspect -->
-          <div class="border-t border-line pt-5 space-y-2 max-w-xl">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-              <span class="text-muted">Tools I build with:</span>
-              {% if skills %}
-                {% for skill in skills|slice:":6" %}
-                  <button type="button"
-                          onmouseenter="showToolNote(this)"
-                          onclick="showToolNote(this)"
-                          data-note="{{ skill.name }} — {{ skill.display_description }}"
-                          class="tool-trigger border-b pb-0.5 transition {% if forloop.first %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
-                    {{ skill.name }}
-                  </button>
-                {% endfor %}
-              {% else %}
-                <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
-                        data-note="Django — Accounts, PostgreSQL models, and clean private dashboards."
-                        class="tool-trigger border-b border-accent pb-0.5 font-medium text-ink transition">Django</button>
-                <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
-                        data-note="Python — Server logic, API integrations, and automation scripts."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">Python</button>
-                <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
-                        data-note="HTML & CSS — Semantic markup and responsive layouts that load fast."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">HTML &amp; CSS</button>
-                <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
-                        data-note="JavaScript & HTMX — Snappy filtering, forms, and interactions without bloat."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">JavaScript</button>
-                <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
-                        data-note="PostgreSQL — Structured, dependable relational data storage."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">PostgreSQL</button>
-              {% endif %}
-            </div>
-            <p id="hero-tool-note" class="font-serif italic text-base text-muted min-h-[1.5rem]">
-              {% if skills %}
-                {{ skills.0.name }} — {{ skills.0.display_description }}
-              {% else %}
-                Django — Accounts, PostgreSQL models, and clean private dashboards.
-              {% endif %}
-            </p>
-          </div>
-        </div>
-
+{% if demo_projects %}
+<section class="stage" data-stage="{{ demo_projects.0.demo }}" aria-label="Working models of my projects">
+  <div class="wrap stage-in">
+    <div class="names" role="tablist" aria-label="Choose a project" aria-orientation="vertical">
+      {% for project in demo_projects %}
+      <button type="button" role="tab" id="tab-{{ project.demo }}" aria-controls="demo-{{ project.demo }}" data-demo="{{ project.demo }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {% if not forloop.first %}tabindex="-1"{% endif %}>{{ project.title|capfirst }}</button>
+      {% endfor %}
+    </div>
+    <div class="panels">
+      {% for project in demo_projects %}
+      <div class="panel" role="tabpanel" id="demo-{{ project.demo }}" aria-labelledby="tab-{{ project.demo }}" {% if not forloop.first %}hidden{% endif %}>
+        {% if project.demo == 'booking' %}{% include 'portfolio/demos/booking.html' %}
+        {% elif project.demo == 'shop' %}{% include 'portfolio/demos/shop.html' %}
+        {% elif project.demo == 'tower' %}{% include 'portfolio/demos/tower.html' %}
+        {% elif project.demo == 'leads' %}{% include 'portfolio/demos/leads.html' %}{% endif %}
+        <p class="panel-foot">Sample data, running in your browser.
+          {% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Open the real {{ project.title }}</a>{% endif %}</p>
       </div>
-    {% else %}
-      <div class="w-full border border-dashed border-line bg-surface p-14 text-center space-y-3">
-        <p class="font-serif text-3xl text-ink">Set up your front page</p>
-        <p class="text-xs text-muted">
-          Sign in to your <a href="{% url 'dashboard:profile_skills' %}" class="text-accent underline underline-offset-4">Portal</a> to add your bio, photo, and resume.
-        </p>
-      </div>
-    {% endif %}
-  </div>
-
-  <!-- Quiet Bottom Margin Line of the Full-Screen Page -->
-  <div class="border-t border-line/70">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5 text-xs text-muted sm:px-10">
-      <span id="local-clock">India (IST)</span>
-      <a href="#about" class="inline-flex items-center gap-1.5 text-ink transition hover:text-accent">
-        <span>Read on</span>
-        <span aria-hidden="true">↓</span>
-      </a>
+      {% endfor %}
     </div>
   </div>
 </section>
+{% endif %}
 
-{# ================= 2. ABOUT ME ================= #}
+{% if projects %}
+<section class="wrap section" id="work">
+  <div class="split-head">
+    <h2>The real ones</h2>
+    <a href="{% url 'portfolio:projects' %}">See all projects</a>
+  </div>
+  <div class="works">
+    {% for project in projects|slice:":4" %}{% include 'portfolio/partials/project_card.html' with level=3 %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {% if profile %}
-<section id="about" class="bg-bg-alt scroll-mt-16">
-  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-24 sm:px-10 md:grid-cols-12" data-reveal>
-    <div class="md:col-span-4">
-      <h2 class="font-serif text-4xl font-normal text-ink">About me</h2>
-    </div>
-
-    <div class="md:col-span-8 space-y-8">
-      <p class="font-serif text-2xl sm:text-3xl leading-[1.35] text-ink">
-        {{ profile.bio|linebreaksbr }}
-      </p>
-
-      <div class="grid grid-cols-1 gap-6 border-t border-line pt-7 sm:grid-cols-3 text-xs">
-        <div>
-          <p class="text-muted">{% if profile.location %}Based in{% else %}Email{% endif %}</p>
-          {% if profile.location %}
-            <p class="mt-1.5 text-sm text-ink">{{ profile.location }}</p>
-          {% else %}
-            <div class="mt-1.5 flex items-center gap-2">
-              <a href="mailto:{{ profile.email }}" class="truncate text-sm text-ink transition hover:text-accent">
-                {{ profile.email }}
-              </a>
-              <button type="button" onclick="copyEmail('{{ profile.email|escapejs }}')"
-                      class="text-xs text-muted underline underline-offset-4 hover:text-accent">
-                copy
-              </button>
-            </div>
-          {% endif %}
-        </div>
-
-        <div>
-          <p class="text-muted">{% if profile.education %}Studying{% else %}GitHub{% endif %}</p>
-          {% if profile.education %}
-            <p class="mt-1.5 text-sm text-ink">{{ profile.education }}</p>
-          {% elif profile.github_username %}
-            <a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener noreferrer"
-               class="mt-1.5 inline-block text-sm text-ink transition hover:text-accent">
-              @{{ profile.github_username }} ↗
-            </a>
-          {% else %}
-            <p class="mt-1.5 text-sm text-muted">Self-taught web development</p>
-          {% endif %}
-        </div>
-
-        <div>
-          <p class="text-muted">Currently</p>
-          <p class="mt-1.5 text-sm text-ink">{{ profile.availability|default:"Open to freelance projects" }}</p>
-        </div>
-      </div>
+<section class="about" id="about">
+  <div class="wrap about-in">
+    {% if profile.profile_image %}
+    <img src="{{ profile.profile_image.url|sized:900 }}" alt="Portrait of {{ profile.full_name|title }}" width="900" height="1200" loading="lazy">
+    {% endif %}
+    <div>
+      <h2>Who you’d be working with</h2>
+      <div class="bio">{{ profile.bio|linebreaks }}</div>
+      <dl>
+        {% if profile.education %}<div><dt>Studying</dt><dd>{{ profile.education }}</dd></div>{% endif %}
+        {% if profile.availability %}<div><dt>Open to</dt><dd>{{ profile.availability }}</dd></div>{% endif %}
+        <div><dt>My time now</dt><dd data-clock>India Standard Time</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 {% endif %}
 
-{# ================= 3. WHAT I WORK WITH ================= #}
-<section class="border-t border-line bg-bg">
-  <div class="mx-auto max-w-6xl px-6 py-24 sm:px-10 space-y-12">
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between" data-reveal>
-      <h2 class="font-serif text-4xl font-normal text-ink">What I work with</h2>
-      <p class="text-xs text-muted">
-        {% if skills %}Tools I reach for regularly, and where they fit.{% else %}Add your stack in the portal to populate this section.{% endif %}
-      </p>
+{% if skills %}
+<section class="wrap section" id="tools">
+  <h2>What I work with</h2>
+  <p class="sub">Pick one to see how I use it.</p>
+  <div class="skills">
+    <div class="skill-words">
+      {% for skill in skills %}
+      <button type="button" data-skill aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              data-about="{{ skill.display_description }}" data-projects="{{ skill.used_in }}">{{ skill.name }}</button>
+      {% endfor %}
     </div>
-
-    {% if skills %}
-      <div class="grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-        {% for skill in skills %}
-          <div data-reveal style="--d: {{ forloop.counter0 }}0ms"
-               class="group flex flex-col justify-between bg-surface p-7 transition hover:bg-bg">
-            <div>
-              <div class="flex items-baseline justify-between">
-                <h3 class="font-serif text-2xl font-normal text-ink group-hover:text-accent transition">{{ skill.name }}</h3>
-                <span class="font-serif italic text-sm text-muted">{{ skill.get_category_display }}</span>
-              </div>
-              <p class="mt-3 text-xs sm:text-sm leading-relaxed text-muted">
-                {{ skill.display_description }}
-              </p>
-            </div>
-            <p class="mt-6 border-t border-line pt-3 text-xs text-muted">
-              Used for: <span class="text-ink">{{ skill.display_used_for }}</span>
-            </p>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="border border-dashed border-line bg-surface p-12 text-center space-y-2">
-        <p class="text-sm text-ink">No tools added yet.</p>
-        <p class="text-xs text-muted">
-          Add skills in your <a href="{% url 'dashboard:profile_skills' %}" class="text-accent underline underline-offset-4">Portal</a>.
-        </p>
-      </div>
-    {% endif %}
-  </div>
-</section>
-
-{# ================= 4. SELECTED WORK ================= #}
-<section id="work" class="border-t border-line bg-bg-alt scroll-mt-16">
-  <div class="mx-auto max-w-6xl px-6 py-24 sm:px-10 space-y-14">
-    <div class="flex flex-wrap items-baseline justify-between gap-4" data-reveal>
-      <h2 class="font-serif text-4xl font-normal text-ink">Selected work</h2>
-      <a href="{% url 'portfolio:projects' %}" class="border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent">
-        All projects →
-      </a>
-    </div>
-
-    {% if featured_projects %}
-      <div class="space-y-20">
-        {% for project in featured_projects %}
-          <article class="grid grid-cols-1 items-center gap-10 md:grid-cols-12" data-reveal>
-            <div class="md:col-span-7 {% if forloop.counter|divisibleby:2 %}md:order-2{% endif %}">
-              <button type="button"
-                      onclick="openProjectModal(this)"
-                      data-title="{{ project.title }}"
-                      data-folder="{% if project.folder %}{{ project.folder.name }}{% endif %}"
-                      data-desc="{{ project.short_description }}"
-                      data-stack="{{ project.tech_stack }}"
-                      data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
-                      data-live="{{ project.live_url }}"
-                      data-github="{{ project.github_url }}"
-                      class="group relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface flex items-center justify-center text-left transition hover:border-ink focus:outline-none">
-                {% if project.image %}
-                  <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy"
-                       class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
-                {% else %}
-                  <span class="px-6 text-center font-serif italic text-5xl text-ink transition group-hover:text-accent">
-                    {{ project.title|truncatewords:2 }}
-                  </span>
-                {% endif %}
-              </button>
-            </div>
-
-            <div class="md:col-span-5 space-y-4 {% if forloop.counter|divisibleby:2 %}md:order-1{% endif %}">
-              {% if project.folder %}
-                <p class="text-xs text-muted">{{ project.folder.name }}</p>
-              {% endif %}
-              <h3 class="font-serif text-3xl font-normal text-ink">{{ project.title }}</h3>
-              <p class="text-sm leading-relaxed text-muted">{{ project.short_description }}</p>
-              {% if project.tech_list %}
-                <p class="text-xs text-ink/80">
-                  {% for tech in project.tech_list %}{{ tech }}{% if not forloop.last %} · {% endif %}{% endfor %}
-                </p>
-              {% endif %}
-              <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-medium">
-                {% if project.live_url %}
-                  <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live site ↗</a>
-                {% endif %}
-                {% if project.github_url %}
-                  <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">Source ↗</a>
-                {% endif %}
-                <button type="button"
-                        onclick="openProjectModal(this)"
-                        data-title="{{ project.title }}"
-                        data-folder="{% if project.folder %}{{ project.folder.name }}{% endif %}"
-                        data-desc="{{ project.short_description }}"
-                        data-stack="{{ project.tech_stack }}"
-                        data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
-                        data-live="{{ project.live_url }}"
-                        data-github="{{ project.github_url }}"
-                        class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">
-                  Read notes
-                </button>
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="border border-dashed border-line bg-surface p-12 text-center space-y-2">
-        <p class="text-sm text-ink">No projects visible yet.</p>
-        <p class="text-xs text-muted">
-          Switch a project to <strong>Visible</strong> in your <a href="{% url 'dashboard:projects' %}" class="text-accent underline underline-offset-4">Portal</a>.
-        </p>
-      </div>
-    {% endif %}
-  </div>
-</section>
-
-{# ================= 5. HOW A PROJECT GOES ================= #}
-<section class="border-t border-line bg-bg">
-  <div class="mx-auto max-w-6xl px-6 py-24 sm:px-10 space-y-10" data-reveal>
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-      <h2 class="font-serif text-4xl font-normal text-ink">How a project goes</h2>
-      <p class="text-xs text-muted">Click any stage to read what happens.</p>
-    </div>
-
-    <div class="divide-y divide-line border-y border-line">
-      <details class="group py-6" open>
-        <summary class="grid cursor-pointer list-none grid-cols-12 items-baseline gap-4">
-          <span class="col-span-2 sm:col-span-1 font-serif italic text-2xl text-accent">1</span>
-          <h3 class="col-span-9 sm:col-span-3 text-base font-medium text-ink group-hover:text-accent transition">We talk</h3>
-          <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-auto text-sm text-muted">
-            You describe the problem, who it’s for, and a rough timeline.
-          </p>
-          <span class="col-span-1 hidden text-right text-sm text-muted sm:block">
-            <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
-          </span>
-        </summary>
-        <p class="mt-3 grid grid-cols-12 gap-4 text-xs sm:text-sm leading-relaxed text-muted">
-          <span class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-5 border-l border-accent pl-4">
-            A short call or email thread—no drawn-out pitch decks. I reply with a plain-English scope and honest schedule.
-          </span>
-        </p>
-      </details>
-
-      <details class="group py-6">
-        <summary class="grid cursor-pointer list-none grid-cols-12 items-baseline gap-4">
-          <span class="col-span-2 sm:col-span-1 font-serif italic text-2xl text-accent">2</span>
-          <h3 class="col-span-9 sm:col-span-3 text-base font-medium text-ink group-hover:text-accent transition">I sketch</h3>
-          <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-auto text-sm text-muted">
-            You review the page layout and flow before I write application code.
-          </p>
-          <span class="col-span-1 hidden text-right text-sm text-muted sm:block">
-            <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
-          </span>
-        </summary>
-        <p class="mt-3 grid grid-cols-12 gap-4 text-xs sm:text-sm leading-relaxed text-muted">
-          <span class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-5 border-l border-accent pl-4">
-            We settle structure, copy, and visual tone early so changes are effortless.
-          </span>
-        </p>
-      </details>
-
-      <details class="group py-6">
-        <summary class="grid cursor-pointer list-none grid-cols-12 items-baseline gap-4">
-          <span class="col-span-2 sm:col-span-1 font-serif italic text-2xl text-accent">3</span>
-          <h3 class="col-span-9 sm:col-span-3 text-base font-medium text-ink group-hover:text-accent transition">I build</h3>
-          <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-auto text-sm text-muted">
-            You get a live staging link to try on your own phone and laptop.
-          </p>
-          <span class="col-span-1 hidden text-right text-sm text-muted sm:block">
-            <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
-          </span>
-        </summary>
-        <p class="mt-3 grid grid-cols-12 gap-4 text-xs sm:text-sm leading-relaxed text-muted">
-          <span class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-5 border-l border-accent pl-4">
-            Built cleanly with Django and PostgreSQL, with practical rounds of feedback along the way.
-          </span>
-        </p>
-      </details>
-
-      <details class="group py-6">
-        <summary class="grid cursor-pointer list-none grid-cols-12 items-baseline gap-4">
-          <span class="col-span-2 sm:col-span-1 font-serif italic text-2xl text-accent">4</span>
-          <h3 class="col-span-9 sm:col-span-3 text-base font-medium text-ink group-hover:text-accent transition">We launch</h3>
-          <p class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-auto text-sm text-muted">
-            The site goes live and I show you how to edit pages yourself.
-          </p>
-          <span class="col-span-1 hidden text-right text-sm text-muted sm:block">
-            <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
-          </span>
-        </summary>
-        <p class="mt-3 grid grid-cols-12 gap-4 text-xs sm:text-sm leading-relaxed text-muted">
-          <span class="col-span-10 col-start-3 sm:col-span-7 sm:col-start-5 border-l border-accent pl-4">
-            Domain, HTTPS, backups, and a private dashboard so you stay in control after handoff.
-          </span>
-        </p>
-      </details>
-    </div>
-  </div>
-</section>
-
-{# ================= 6. ON GITHUB ================= #}
-{% if profile and profile.github_username %}
-<section class="border-t border-line bg-bg-alt">
-  <div class="mx-auto max-w-6xl px-6 py-24 sm:px-10"
-       hx-get="{% url 'portfolio:github_activity' %}"
-       hx-trigger="load"
-       hx-swap="innerHTML">
-    <div class="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
-      <div class="md:col-span-4 space-y-2">
-        <h2 class="font-serif text-4xl font-normal text-ink">On GitHub</h2>
-        <p class="text-xs text-muted">Loading @{{ profile.github_username }}…</p>
-      </div>
-      <div class="md:col-span-8 space-y-3">
-        <div class="h-14 w-full animate-pulse bg-line/40"></div>
-      </div>
+    <div class="skill-note" aria-live="polite">
+      <h3 data-skill-name>{{ skills.0.name }}</h3>
+      <p data-skill-about>{{ skills.0.display_description }}</p>
+      <p data-skill-projects {% if not skills.0.used_in %}hidden{% endif %}>Used in {{ skills.0.used_in }}</p>
     </div>
   </div>
 </section>
 {% endif %}
 
-{# ================= 7. CONTACT ================= #}
-<section id="contact" class="border-t border-line bg-bg scroll-mt-16">
-  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-24 sm:px-10 md:grid-cols-12" data-reveal>
-    <div class="md:col-span-5 space-y-3">
-      <h2 class="font-serif text-4xl font-normal leading-tight text-ink">Have something in mind?</h2>
-      <p class="text-sm leading-relaxed text-muted">
-        Tell me what you need and when you’re hoping to launch. Messages go straight to my inbox.
-      </p>
-      <div id="home-contact-response" class="pt-3"></div>
-    </div>
-
-    <form method="POST" action="{% url 'portfolio:contact' %}"
-          hx-post="{% url 'portfolio:contact' %}"
-          hx-target="#home-contact-response"
-          hx-swap="innerHTML"
-          hx-indicator="#home-contact-spinner"
-          hx-on::after-request="if (event.detail.successful) this.reset()"
-          class="md:col-span-7 space-y-7">
-      {% csrf_token %}
-
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div>
-          <label for="home-name" class="block text-xs text-muted">Name</label>
-          <input id="home-name" type="text" name="name" required placeholder="Your name"
-                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition" />
-        </div>
-        <div>
-          <label for="home-email" class="block text-xs text-muted">Email</label>
-          <input id="home-email" type="email" name="email" required placeholder="you@example.com"
-                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition" />
-        </div>
-      </div>
-
-      <div>
-        <label for="home-service" class="block text-xs text-muted">What do you need help with?</label>
-        <select id="home-service" name="service_interest"
-                class="mt-1.5 w-full border-b border-line bg-bg py-2.5 text-sm text-ink focus:border-ink focus:outline-none transition">
-          <option value="Not sure yet">Not sure yet</option>
-          {% for service in services %}
-            <option value="{{ service.title }}">{{ service.title }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div>
-        <label for="home-msg" class="block text-xs text-muted">Message</label>
-        <textarea id="home-msg" name="message" rows="3" required placeholder="A few lines about your project..."
-                  class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition"></textarea>
-      </div>
-
-      <button type="submit"
-              class="inline-flex items-center gap-2 bg-accent-btn px-7 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
-        <span>Send message</span>
-        <span id="home-contact-spinner" class="htmx-indicator">Sending…</span>
-      </button>
-    </form>
-  </div>
+<section class="wrap section">
+  <h2>How a project goes</h2>
+  <ol class="steps">
+    <li><h3>We talk</h3><p>You tell me the problem, who it’s for and when you need it. I reply with a plain-English scope and a schedule.</p></li>
+    <li><h3>I sketch</h3><p>You see the layout before I write the application, while changes are still cheap.</p></li>
+    <li><h3>I build</h3><p>You get a private link to try on your own phone and laptop, and we adjust as we go.</p></li>
+    <li><h3>We launch</h3><p>The site goes live on your domain, and I show you how to edit it yourself.</p></li>
+  </ol>
 </section>
 
-{% endblock %}
+{% if profile.github_username %}
+<section class="wrap section" id="github" data-load="{% url 'portfolio:github_activity' %}">
+  <h2>Lately on GitHub</h2>
+  <p class="sub"><a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener noreferrer">See my repositories</a></p>
+</section>
+{% endif %}
 
-{% block scripts %}
-<script>
-  var introTimer = null;
-
-  function skipIntro() {
-    var el = document.getElementById('intro-splash');
-    if (!el) return;
-    el.classList.add('is-hidden');
-    try { sessionStorage.setItem('portfolio_intro_seen', '1'); } catch (e) {}
-    setTimeout(function () { el.style.display = 'none'; }, 550);
-  }
-
-  window.replayIntro = function () {
-    var el = document.getElementById('intro-splash');
-    var bar = document.getElementById('intro-bar-fill');
-    if (!el) return;
-    if (introTimer) clearTimeout(introTimer);
-    el.style.display = 'flex';
-    el.classList.remove('is-hidden');
-    if (bar) {
-      bar.style.animation = 'none';
-      void bar.offsetWidth;
-      bar.style.animation = '';
-    }
-    introTimer = setTimeout(skipIntro, 1600);
-  };
-
-  // Interactive First-Page Switcher (Portrait / Work / Say hi)
-  function switchHeroTab(mode) {
-    document.querySelectorAll('[data-hero-panel]').forEach(function (p) {
-      p.classList.toggle('hidden', p.dataset.heroPanel !== mode);
-    });
-    document.querySelectorAll('[data-hero-tab]').forEach(function (btn) {
-      var active = btn.dataset.heroTab === mode;
-      btn.classList.toggle('text-ink', active);
-      btn.classList.toggle('font-medium', active);
-      btn.classList.toggle('border-accent', active);
-      btn.classList.toggle('text-muted', !active);
-      btn.classList.toggle('border-transparent', !active);
-    });
-  }
-
-  // Interactive Workbench Tool Note on First Page
-  function showToolNote(btn) {
-    var out = document.getElementById('hero-tool-note');
-    if (out && btn && btn.dataset.note) {
-      out.textContent = btn.dataset.note;
-    }
-    document.querySelectorAll('.tool-trigger').forEach(function (b) {
-      var on = b === btn;
-      b.classList.toggle('border-accent', on);
-      b.classList.toggle('text-ink', on);
-      b.classList.toggle('font-medium', on);
-      b.classList.toggle('border-transparent', !on);
-      b.classList.toggle('text-muted', !on);
-    });
-  }
-
-  (function () {
-    var el = document.getElementById('intro-splash');
-    if (el && el.style.display !== 'none') {
-      introTimer = setTimeout(skipIntro, 1600);
-    }
-
-    // Keyboard shortcuts 1 / 2 / 3 on front page when not typing in a field
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') skipIntro();
-      var tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (window.scrollY < window.innerHeight * 0.7) {
-        if (e.key === '1') switchHeroTab('photo');
-        if (e.key === '2') switchHeroTab('work');
-        if (e.key === '3') switchHeroTab('note');
-      }
-    });
-
-    // Subtle physical paper tilt on portrait card
-    var card = document.getElementById('portrait-card');
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (card && !reduced) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5;
-        var y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = 'perspective(900px) rotateY(' + (x * 4).toFixed(2) + 'deg) rotateX(' + (-y * 4).toFixed(2) + 'deg)';
-      });
-      card.addEventListener('mouseleave', function () {
-        card.style.transform = '';
-      });
-    }
-
-    // Live local time in bottom margin
-    var clockEl = document.getElementById('local-clock');
-    function updateClock() {
-      if (!clockEl) return;
-      try {
-        var now = new Date().toLocaleTimeString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: 'numeric',
-          minute: '2-digit',
-        });
-        clockEl.textContent = 'Local time · ' + now + ' IST';
-      } catch (e) {}
-    }
-    updateClock();
-    setInterval(updateClock, 30000);
-  })();
-</script>
+<section class="wrap section contact" id="contact">
+  <div>
+    <h2>Tell me what you need</h2>
+    <p class="sub">A few lines is enough. I normally reply within a day or two.</p>
+    {% if profile.email %}<p><button type="button" class="text-btn" data-copy="{{ profile.email }}">Copy my email address</button></p>{% endif %}
+  </div>
+  {% include 'portfolio/partials/contact_form.html' %}
+</section>
 {% endblock %}

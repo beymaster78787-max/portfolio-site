@@ -1,0 +1,7 @@
+<div class="fields two">
+  <label>Name<input name="name" required maxlength="50" value="{{ skill.name }}"></label>
+  <label>Type<select name="category">{% for value, label in categories %}<option value="{{ value }}" {% if skill.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label class="full">How you use it (leave empty for a standard sentence)<input name="description" maxlength="220" value="{{ skill.description }}"></label>
+  <label>Used for<input name="used_for" maxlength="120" value="{{ skill.used_for }}"></label>
+  <label>Position<input type="number" min="0" name="order" required value="{{ skill.order|default:0 }}"></label>
+</div>

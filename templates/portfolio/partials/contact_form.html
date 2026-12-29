@@ -1,0 +1,18 @@
+<form class="contact-form" action="{% url 'portfolio:contact' %}" method="post" data-contact>
+  {% csrf_token %}
+  <div class="form-note" role="status" data-form-note>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+  <div class="pair">
+    <div><label for="c-name">Name</label><input id="c-name" name="name" required maxlength="100" autocomplete="name" value="{{ form.name.value|default_if_none:'' }}">
+      <p class="field-error" data-error="name">{{ form.name.errors.0 }}</p></div>
+    <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ form.email.value|default_if_none:'' }}">
+      <p class="field-error" data-error="email">{{ form.email.errors.0 }}</p></div>
+  </div>
+  {% if services %}
+  <div><label for="c-service">What is it about?</label>
+    <select id="c-service" name="service_interest"><option>Not sure yet</option>{% for service in services %}<option {% if form.service_interest.value == service.title %}selected{% endif %}>{{ service.title }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div><label for="c-message">Message</label><textarea id="c-message" name="message" rows="5" required maxlength="4000">{{ form.message.value|default_if_none:'' }}</textarea>
+    <p class="field-error" data-error="message">{{ form.message.errors.0 }}</p></div>
+  <div class="trap" aria-hidden="true"><label for="c-website">Leave this empty</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
+  <button class="btn">Send message</button>
+</form>

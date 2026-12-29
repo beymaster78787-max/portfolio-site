@@ -1,0 +1,7 @@
+<div class="fields two">
+  <label>Name<input name="title" required maxlength="100" value="{{ service.title }}" placeholder="Business website"></label>
+  <label>Label (optional)<input name="icon_name" maxlength="50" value="{{ service.icon_name }}" placeholder="Recommended"></label>
+  <label class="full">Description<textarea name="description" rows="3" required>{{ service.description }}</textarea></label>
+  <label class="full">What is included, one per line<textarea name="features" rows="4">{{ service.features }}</textarea></label>
+  <label>Position<input type="number" min="0" name="order" required value="{{ service.order|default:0 }}"></label>
+</div>

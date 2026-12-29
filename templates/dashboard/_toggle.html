@@ -1,0 +1,1 @@
+<form method="post" action="{% url 'dashboard:toggle_visibility' kind pk %}" data-toggle>{% csrf_token %}<button class="chip" aria-pressed="{% if on %}true{% else %}false{% endif %}">{% if on %}{{ yes }}{% else %}{{ no }}{% endif %}</button></form>

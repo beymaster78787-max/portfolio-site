@@ -1,0 +1,10 @@
+<div class="fields two">
+  <label>Title<input name="title" required maxlength="150" value="{{ project.title }}"></label>
+  <label>Folder<select name="folder"><option value="">No folder</option>{% for folder in folders %}<option value="{{ folder.id }}" {% if project.folder_id == folder.id %}selected{% endif %}>{{ folder.name }}</option>{% endfor %}</select></label>
+  <label class="full">Description<textarea name="short_description" rows="3" required>{{ project.short_description }}</textarea></label>
+  <label class="full">Technologies, separated by commas<input name="tech_stack" required maxlength="200" value="{{ project.tech_stack }}" placeholder="Django, PostgreSQL"></label>
+  <label>Live address<input type="url" name="live_url" maxlength="200" value="{{ project.live_url }}" placeholder="https://"></label>
+  <label>GitHub address<input type="url" name="github_url" maxlength="200" value="{{ project.github_url }}" placeholder="https://github.com/"></label>
+  <label>Screenshot, up to 4 MB<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+  <label class="check"><input type="checkbox" name="is_featured" {% if project.is_featured %}checked{% endif %}> Show first on the front page</label>
+</div>

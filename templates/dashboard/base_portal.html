@@ -1,109 +1,41 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+{% load static %}<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Portal — Portfolio Dashboard{% endblock %}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Portal{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script src="{% static 'js/theme.js' %}?v={{ asset_version }}"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Newsreader"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            amber: {
-              300: '#F2C572',
-              400: '#E8AA42',
-              500: '#E8AA42',
-              600: '#D4942A',
-            },
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-  <style>
-    summary::-webkit-details-marker { display: none; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v={{ asset_version }}">
+  <script src="{% static 'js/portal.js' %}?v={{ asset_version }}" defer></script>
 </head>
-<body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex flex-col md:flex-row" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-
-  <!-- Sidebar (Matches PDF Pages 7–9) -->
-  <aside class="w-full md:w-60 md:min-h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r border-white/[0.07] bg-[#161920] p-6 flex flex-col justify-between shrink-0">
-    <div class="space-y-8">
-      <div class="flex items-center justify-between">
-        <a href="{% url 'dashboard:overview' %}" class="font-serif text-2xl font-normal text-[#F4F1EA]">
-          Portal
-        </a>
-        <a href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer"
-           class="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-[#8E929B] hover:border-[#E8AA42]/60 hover:text-[#E8AA42] transition">
-          Live site ↗
-        </a>
-      </div>
-
-      {% with active=request.resolver_match.url_name %}
-      <nav class="flex flex-wrap gap-1.5 md:flex-col md:gap-1 text-xs font-medium">
-        <a href="{% url 'dashboard:overview' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'overview' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          Overview
-        </a>
-        <a href="{% url 'dashboard:profile_skills' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'profile_skills' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          Profile and skills
-        </a>
-        <a href="{% url 'dashboard:projects' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'projects' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          Projects
-        </a>
-        <a href="{% url 'dashboard:services' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'services' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          Services
-        </a>
-        <a href="{% url 'dashboard:ai_faq' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'ai_faq' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          AI and FAQ
-        </a>
-        <a href="{% url 'dashboard:messages' %}"
-           class="rounded-lg px-3.5 py-2.5 transition {% if active == 'messages' %}bg-[#E8AA42] text-[#111318] font-semibold{% else %}text-[#C9CCD3] hover:bg-white/[0.05] hover:text-white{% endif %}">
-          Messages
-        </a>
-      </nav>
-      {% endwith %}
+<body class="portal">
+  <a class="skip" href="#main">Skip to content</a>
+  <aside>
+    <a class="brand" href="{% url 'dashboard:overview' %}">Portal</a>
+    {% with active=request.resolver_match.url_name %}
+    <nav aria-label="Portal">
+      <a href="{% url 'dashboard:overview' %}" {% if active == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'dashboard:profile_skills' %}" {% if active == 'profile_skills' %}aria-current="page"{% endif %}>Profile and skills</a>
+      <a href="{% url 'dashboard:projects' %}" {% if active == 'projects' %}aria-current="page"{% endif %}>Projects</a>
+      <a href="{% url 'dashboard:services' %}" {% if active == 'services' %}aria-current="page"{% endif %}>Services</a>
+      <a href="{% url 'dashboard:ai_faq' %}" {% if active == 'ai_faq' %}aria-current="page"{% endif %}>AI and FAQ</a>
+      <a href="{% url 'dashboard:messages' %}" {% if active == 'messages' %}aria-current="page"{% endif %}>Messages</a>
+    </nav>
+    {% endwith %}
+    <div class="aside-end">
+      <a href="{% url 'portfolio:home' %}" target="_blank" rel="noopener">View site</a>
+      <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button class="text-btn">Sign out</button></form>
     </div>
-
-    <form method="POST" action="{% url 'dashboard:logout' %}" class="mt-6 pt-5 border-t border-white/[0.07]">
-      {% csrf_token %}
-      <button type="submit"
-              class="w-full rounded-full border border-white/10 py-2.5 text-xs font-medium text-[#8E929B] hover:border-white/25 hover:text-white transition">
-        Sign out
-      </button>
-    </form>
   </aside>
-
-  <!-- Main Content -->
-  <main class="flex-1 px-6 py-8 md:px-10 md:py-10">
-    <div class="mx-auto max-w-4xl">
-      {% if messages %}
-        <div class="mb-6 space-y-2">
-          {% for message in messages %}
-            <div class="rounded-lg border px-4 py-3 text-xs font-medium {% if 'error' in message.tags %}border-red-500/30 bg-red-500/10 text-red-300{% else %}border-[#E8AA42]/40 bg-[#E8AA42]/10 text-[#F2C572]{% endif %}">
-              {{ message }}
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {% block content %}{% endblock %}
-    </div>
+  <main id="main">
+    {% for message in messages %}<p class="flash {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
   </main>
-
 </body>
 </html>

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+{% block content %}<section class="wrap page-head"><h1>There is no page here</h1><p class="lead">The link may be old or mistyped. <a href="{% url 'portfolio:home' %}">Go to the front page</a> or <a href="{% url 'portfolio:projects' %}">see my projects</a>.</p></section>{% endblock %}
