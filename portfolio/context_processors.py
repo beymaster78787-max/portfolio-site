@@ -1,9 +1,4 @@
-import os
-
 from .models import Profile
-
-# Changes on every deploy, so browsers fetch new CSS and JS straight away.
-ASSET_VERSION = os.getenv('VERCEL_GIT_COMMIT_SHA', 'dev')[:8]
 
 
 def site_profile(request):
@@ -15,4 +10,4 @@ def site_profile(request):
         profile = Profile.objects.filter(is_visible=True).first()
     except Exception:
         profile = None
-    return {'site_profile': profile, 'asset_version': ASSET_VERSION}
+    return {'site_profile': profile}

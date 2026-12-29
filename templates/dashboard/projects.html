@@ -1,27 +1,164 @@
 {% extends 'dashboard/base_portal.html' %}
-{% load images %}
-{% block title %}Projects, Portal{% endblock %}
+
+{% block title %}Projects — Portal{% endblock %}
+
 {% block content %}
-<h1>Projects</h1>
-<details class="box">
-  <summary>Add a project</summary>
-  <form method="post" enctype="multipart/form-data">{% csrf_token %}{% include 'dashboard/_project_fields.html' with project=None %}<button class="btn">Add project</button></form>
-</details>
-<details class="box">
-  <summary>Folders</summary>
-  {% for folder in folders %}<div class="line"><b>{{ folder.name }}</b>{% url 'dashboard:delete_folder' folder.id as del %}{% include 'dashboard/_delete.html' with action=del what=folder.name %}</div>{% endfor %}
-  <form method="post" action="{% url 'dashboard:create_folder' %}" class="inline">{% csrf_token %}<label>New folder<input name="name" required maxlength="50"></label><button class="btn">Create folder</button></form>
-</details>
-<form method="post" action="{% url 'dashboard:import_github' %}" class="gap">{% csrf_token %}<button class="btn btn-line">Import from GitHub</button></form>
-{% for project in projects %}
-<details class="item">
-  <summary>{% if project.image %}<img src="{{ project.image.url|sized:200 }}" alt="" width="84" height="48" loading="lazy">{% endif %}<div><b>{{ project.title }}</b><p>{{ project.folder.name|default:"No folder" }}, {{ project.tech_stack }}</p></div></summary>
-  <form method="post" action="{% url 'dashboard:edit_project' project.id %}" enctype="multipart/form-data">{% csrf_token %}{% include 'dashboard/_project_fields.html' %}<button class="btn">Save project</button></form>
-</details>
-<div class="acts under">
-  {% include 'dashboard/_toggle.html' with kind='project' pk=project.id on=project.is_visible yes='Visible' no='Hidden' %}
-  {% include 'dashboard/_toggle.html' with kind='featured' pk=project.id on=project.is_featured yes='Featured' no='Standard' %}
-  {% url 'dashboard:delete_project' project.id as del %}{% include 'dashboard/_delete.html' with action=del what=project.title %}
-</div>
-{% empty %}<p class="none">No projects yet. Add one above, or import from GitHub.</p>{% endfor %}
+  <div class="space-y-8">
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">Projects</h1>
+
+    <!-- Top Action Bar (Matches PDF Page 8 — interactively toggles drawers) -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" onclick="document.getElementById('add-project-drawer').classList.toggle('hidden')"
+              class="rounded-lg border border-[#E8AA42]/70 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+        + Add project
+      </button>
+      <form method="POST" action="{% url 'dashboard:import_github' %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-lg border border-[#E8AA42]/70 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+          Import from GitHub
+        </button>
+      </form>
+      <button type="button" onclick="document.getElementById('folder-drawer').classList.toggle('hidden')"
+              class="rounded-lg border border-[#E8AA42]/70 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:bg-[#E8AA42] hover:text-[#111318] transition">
+        New folder
+      </button>
+    </div>
+
+    <!-- Collapsible Folder Drawer -->
+    <div id="folder-drawer" class="hidden rounded-xl border border-white/[0.08] bg-[#161920] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[#E8AA42]">Project Folders</h2>
+        <button type="button" onclick="this.closest('#folder-drawer').classList.add('hidden')" class="text-xs text-[#8E929B] hover:text-white">Close</button>
+      </div>
+      <form method="POST" action="{% url 'dashboard:create_folder' %}" class="flex flex-wrap gap-3">
+        {% csrf_token %}
+        <input type="text" name="name" required placeholder="New folder name (e.g. Web, AI, E-commerce)..."
+               class="flex-1 min-w-[200px] rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <button type="submit" class="rounded-lg bg-[#E8AA42] px-4 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Create folder
+        </button>
+      </form>
+      {% if folders %}
+        <div class="flex flex-wrap gap-2 pt-1">
+          {% for folder in folders %}
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#111318] px-3 py-1 text-xs text-[#C9CCD3]">
+              <span>{{ folder.name }}</span>
+              <a href="{% url 'dashboard:delete_folder' folder.id %}" title="Delete folder" class="text-[#8E929B] hover:text-red-400">&times;</a>
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Collapsible Add Project Drawer -->
+    <form id="add-project-drawer" method="POST" enctype="multipart/form-data"
+          class="{% if projects %}hidden{% endif %} rounded-xl border border-[#E8AA42]/30 bg-[#161920] p-6 sm:p-7 space-y-4">
+      {% csrf_token %}
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[#E8AA42]">New Project</h2>
+        {% if projects %}
+          <button type="button" onclick="this.closest('form').classList.add('hidden')" class="text-xs text-[#8E929B] hover:text-white">Close</button>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" name="title" required placeholder="Project Title (e.g. MAISON fashion store)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <select name="folder" class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition">
+          <option value="">No Folder</option>
+          {% for folder in folders %}
+            <option value="{{ folder.id }}">{{ folder.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="tech_stack" required placeholder="Tech stack (e.g. Django, PostgreSQL, HTMX)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="url" name="live_url" placeholder="Live URL (optional)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="url" name="github_url" placeholder="GitHub URL (optional)"
+               class="rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition" />
+        <input type="file" name="image" accept="image/*"
+               class="self-center text-xs text-[#8E929B] file:mr-3 file:rounded-lg file:border file:border-white/10 file:bg-[#111318] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#F4F1EA]" />
+      </div>
+      <textarea name="short_description" rows="2" required placeholder="A clear 1–2 sentence summary of what the project does..."
+                class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-zinc-600 focus:border-[#E8AA42] focus:outline-none transition"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C9CCD3]">
+          <input type="checkbox" name="is_featured" checked class="rounded border-white/20 bg-[#111318]" />
+          <span>Feature on Home page</span>
+        </label>
+        <button type="submit" class="rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Save Project
+        </button>
+      </div>
+    </form>
+
+    <!-- Project List with Inline Edit (Matches PDF Page 8) -->
+    <div class="space-y-3">
+      {% for project in projects %}
+        <details class="rounded-xl border border-white/[0.08] bg-[#161920] px-5 py-4">
+          <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              {% if project.image %}
+                <img src="{{ project.image.url }}" alt="{{ project.title }}" class="h-11 w-14 rounded-lg object-cover border border-white/10 shrink-0" />
+              {% endif %}
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold text-[#F4F1EA] truncate">{{ project.title }}</h3>
+                <p class="mt-0.5 text-xs text-[#8E929B] truncate">
+                  Folder: {% if project.folder %}{{ project.folder.name }}{% else %}Unfiled{% endif %} · {{ project.tech_stack }}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+              <button hx-post="{% url 'dashboard:toggle_visibility' 'featured' project.id %}" hx-swap="outerHTML"
+                      class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if project.is_featured %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+                {% if project.is_featured %}Featured{% else %}Standard{% endif %}
+              </button>
+              <button hx-post="{% url 'dashboard:toggle_visibility' 'project' project.id %}" hx-swap="outerHTML"
+                      class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {% if project.is_visible %}bg-[#E8AA42] text-[#111318] border-[#E8AA42]{% else %}bg-[#161920] text-[#8E929B] border-white/15{% endif %}">
+                {% if project.is_visible %}Visible{% else %}Hidden{% endif %}
+              </button>
+              <span onclick="this.closest('details').open = !this.closest('details').open"
+                    class="ml-1 cursor-pointer text-xs text-[#E8AA42] hover:underline">Edit</span>
+              <a href="{% url 'dashboard:delete_project' project.id %}" class="ml-1 text-xs text-red-400 hover:underline">Delete</a>
+            </div>
+          </summary>
+
+          <form method="POST" action="{% url 'dashboard:edit_project' project.id %}" enctype="multipart/form-data"
+                class="mt-4 space-y-3 border-t border-white/[0.07] pt-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <input type="text" name="title" value="{{ project.title }}" required
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <select name="folder" class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none">
+                <option value="">No Folder</option>
+                {% for folder in folders %}
+                  <option value="{{ folder.id }}" {% if project.folder_id == folder.id %}selected{% endif %}>{{ folder.name }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="tech_stack" value="{{ project.tech_stack }}" placeholder="Tech stack"
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <input type="url" name="live_url" value="{{ project.live_url }}" placeholder="Live URL"
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <input type="url" name="github_url" value="{{ project.github_url }}" placeholder="GitHub URL"
+                     class="rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none" />
+              <input type="file" name="image" accept="image/*"
+                     class="self-center text-xs text-[#8E929B] file:mr-2 file:rounded file:border-0 file:bg-[#111318] file:px-2.5 file:py-1 file:text-xs file:text-[#F4F1EA]" />
+            </div>
+            <textarea name="short_description" rows="2" required
+                      class="w-full rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-xs text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none">{{ project.short_description }}</textarea>
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs text-[#C9CCD3]">
+                <input type="checkbox" name="is_featured" {% if project.is_featured %}checked{% endif %} />
+                <span>Featured on Home</span>
+              </label>
+              <button type="submit" class="rounded-lg bg-[#E8AA42] px-4 py-2 text-xs font-semibold text-[#111318]">Update Project</button>
+            </div>
+          </form>
+        </details>
+      {% empty %}
+        <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
+          No projects yet. Fill in the form above or click “Import from GitHub”.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
 {% endblock %}

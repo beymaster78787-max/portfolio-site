@@ -166,22 +166,6 @@ class Project(models.Model):
     def __str__(self):
         return self.title
 
-    # Small playable demos in templates/portfolio/demos/, matched by project title.
-    DEMOS = {
-        'haven health': 'booking',
-        'kala studio': 'shop',
-        'aurelia estates': 'tower',
-        'ai lead crm': 'leads',
-    }
-
-    @property
-    def demo(self):
-        return self.DEMOS.get(self.title.strip().lower(), '')
-
-    @property
-    def source_url(self):
-        return self.github_url.removesuffix('.git')
-
     @property
     def tech_list(self):
         if not self.tech_stack:
@@ -212,14 +196,3 @@ class ChatbotRule(models.Model):
 
     def __str__(self):
         return self.question_topic
-
-
-class ThrottleCounter(models.Model):
-    """One visitor's hits on one limited action. The key is a keyed hash."""
-
-    key = models.CharField(max_length=64, unique=True)
-    hits = models.PositiveIntegerField(default=0)
-    expires_at = models.DateTimeField(db_index=True)
-
-    def __str__(self):
-        return self.key[:12]

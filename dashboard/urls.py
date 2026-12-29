@@ -1,20 +1,12 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from portfolio.throttle import throttle_posts
-
 from . import views
 
 app_name = 'dashboard'
 
 urlpatterns = [
     # Auth
-    path(
-        'login/',
-        throttle_posts('login', limit=10, minutes=15)(
-            auth_views.LoginView.as_view(template_name='dashboard/login.html')
-        ),
-        name='login',
-    ),
+    path('login/', auth_views.LoginView.as_view(template_name='dashboard/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='portfolio:home'), name='logout'),
 
     # Portal Pages
@@ -25,7 +17,7 @@ urlpatterns = [
     path('ai-faq/', views.ai_faq_view, name='ai_faq'),
     path('messages/', views.messages_view, name='messages'),
 
-    # Actions (all POST only)
+    # HTMX & Action Endpoints
     path('toggle/<str:model_name>/<int:pk>/', views.toggle_visibility_view, name='toggle_visibility'),
     path('projects/import-github/', views.import_github_repos_view, name='import_github'),
     path('projects/edit/<int:pk>/', views.edit_project_view, name='edit_project'),

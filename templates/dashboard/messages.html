@@ -1,24 +1,68 @@
 {% extends 'dashboard/base_portal.html' %}
-{% block title %}Messages, Portal{% endblock %}
+
+{% block title %}Messages — Portal{% endblock %}
+
 {% block content %}
-<h1>Messages</h1>
-{% if inquiries %}
-<div class="inbox">
-  <nav aria-label="All messages">
-    {% for msg in inquiries %}
-    <a class="line" href="{% url 'dashboard:messages' %}?id={{ msg.id }}" {% if msg.id == selected_msg.id %}aria-current="true"{% endif %}><div><b>{% if not msg.is_read %}<span class="dot"></span><span class="sr">Unread: </span>{% endif %}{{ msg.name }}</b><p>{{ msg.service_interest }}</p></div><time>{{ msg.created_at|date:"j M" }}</time></a>
-    {% endfor %}
-  </nav>
-  <article class="box">
-    <h2>{{ selected_msg.name }}</h2>
-    <p class="hint">{{ selected_msg.email }}<br>{{ selected_msg.service_interest }}, {{ selected_msg.created_at|date:"j M Y, H:i" }} UTC</p>
-    <div class="letter">{{ selected_msg.message|linebreaks }}</div>
-    <div class="acts">
-      <a class="btn" href="mailto:{{ selected_msg.email|urlencode:'@' }}?subject={{ 'Re: '|add:selected_msg.service_interest|urlencode }}">Reply by email</a>
-      <form method="post" action="{% url 'dashboard:mark_read' selected_msg.id %}">{% csrf_token %}<button class="text-btn">Mark as {% if selected_msg.is_read %}unread{% else %}read{% endif %}</button></form>
-      {% url 'dashboard:delete_message' selected_msg.id as del %}{% include 'dashboard/_delete.html' with action=del what='this message' %}
-    </div>
-  </article>
-</div>
-{% else %}<p class="none">No messages yet. They arrive here when someone uses your contact form.</p>{% endif %}
+  <div class="space-y-8">
+    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#F4F1EA]">Messages</h1>
+
+    {% if inquiries %}
+      <!-- Two-Pane Interactive Inbox (Matches PDF Page 9) -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-12 items-start">
+        <!-- Left List -->
+        <div class="space-y-2.5 md:col-span-5">
+          {% for msg in inquiries %}
+            <a href="{% url 'dashboard:messages' %}?id={{ msg.id }}"
+               class="block rounded-xl border px-4 py-3.5 transition {% if selected_msg and selected_msg.id == msg.id %}border-[#E8AA42] bg-[#161920]{% else %}border-white/[0.08] bg-[#161920]/70 hover:border-white/20{% endif %}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  {% if not msg.is_read %}
+                    <span class="h-2 w-2 shrink-0 rounded-full bg-[#E8AA42]"></span>
+                  {% endif %}
+                  <p class="truncate text-sm font-semibold text-[#F4F1EA]">{{ msg.name }}</p>
+                </div>
+                <span class="shrink-0 text-[11px] text-[#8E929B]">{{ msg.created_at|date:"M d" }}</span>
+              </div>
+              <p class="mt-0.5 truncate text-xs text-[#8E929B]">{{ msg.service_interest }}</p>
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- Right Reading Pane -->
+        {% if selected_msg %}
+          <article class="rounded-2xl border border-white/[0.08] bg-[#161920] p-6 sm:p-7 space-y-5 md:col-span-7">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-4">
+              <div class="space-y-1">
+                <h2 class="text-lg font-semibold text-[#F4F1EA]">{{ selected_msg.name }}</h2>
+                <p class="text-xs text-[#8E929B]">
+                  {{ selected_msg.email }} · {{ selected_msg.service_interest }} · {{ selected_msg.created_at|date:"M d, Y · H:i" }}
+                </p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <a href="{% url 'dashboard:mark_read' selected_msg.id %}" class="text-[#8E929B] hover:text-[#E8AA42] transition">
+                  {% if selected_msg.is_read %}Mark unread{% else %}Mark read{% endif %}
+                </a>
+                <a href="{% url 'dashboard:delete_message' selected_msg.id %}" class="text-red-400 hover:underline">
+                  Delete
+                </a>
+              </div>
+            </div>
+
+            <p class="whitespace-pre-line text-sm leading-relaxed text-[#D7DAE0]">{{ selected_msg.message }}</p>
+
+            <div class="pt-2">
+              <a href="mailto:{{ selected_msg.email }}?subject=Re:%20{{ selected_msg.service_interest|urlencode }}"
+                 class="inline-block rounded-lg bg-[#E8AA42] px-5 py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+                Reply by email
+              </a>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-white/10 p-10 text-center text-xs text-[#8E929B]">
+        No messages yet. Inquiries sent from your contact form will appear here.
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

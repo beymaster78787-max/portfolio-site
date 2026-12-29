@@ -12,8 +12,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
-
-from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,35 +27,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
-
-
-def _csv_env(name):
-    return [item.strip() for item in os.getenv(name, '').split(',') if item.strip()]
-
-
-# Only answer for hosts that are really this site. A wildcard such as
-# ".vercel.app" would also trust every other project hosted there.
 ALLOWED_HOSTS = [
-    '127.0.0.1',
-    'localhost',
-    'portfolio-site-irwz.vercel.app',
-    *[h for h in _csv_env('ALLOWED_HOSTS') if h not in ('*', '.vercel.app', '.onrender.com')],
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost,.onrender.com,.vercel.app').split(',')
+    if host.strip()
 ]
-# Set automatically by Vercel (production, branch and preview URLs) and Render.
-for _name in (
-    'VERCEL_PROJECT_PRODUCTION_URL',
-    'VERCEL_BRANCH_URL',
-    'VERCEL_URL',
-    'RENDER_EXTERNAL_HOSTNAME',
-):
-    if os.getenv(_name):
-        ALLOWED_HOSTS.append(os.environ[_name])
-ALLOWED_HOSTS = list(dict.fromkeys(ALLOWED_HOSTS))
+for _host in ('127.0.0.1', 'localhost', '.onrender.com', '.vercel.app'):
+    if _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 
-# Same-origin posts never need an entry here; this is only for extra domains.
 CSRF_TRUSTED_ORIGINS = [
-    origin for origin in _csv_env('CSRF_TRUSTED_ORIGINS') if '*' not in origin
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', 'https://*.onrender.com,https://*.vercel.app').split(',')
+    if origin.strip()
 ]
+for _origin in ('https://*.onrender.com', 'https://*.vercel.app'):
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
 
 
 # Application definition
@@ -78,8 +64,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
-    'django.middleware.csp.ContentSecurityPolicyMiddleware',
-    'config.middleware.PermissionsPolicyMiddleware',
+    'config.middleware.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -170,10 +155,6 @@ STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-# Vercel never runs collectstatic, so WhiteNoise reads the source folders itself.
-WHITENOISE_USE_FINDERS = True
-WHITENOISE_MAX_AGE = 0 if DEBUG else 86400
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -195,52 +176,28 @@ CLOUDINARY_STORAGE = {
 
 STORAGES = {
     'default': {
-        'BACKEND': (
-            'cloudinary_storage.storage.MediaCloudinaryStorage'
-            if CLOUDINARY_STORAGE['CLOUD_NAME']
-            else 'django.core.files.storage.FileSystemStorage'
-        ),
+        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
     },
     'staticfiles': {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
-# Django ignores this name now, but django-cloudinary-storage still reads it.
-STATICFILES_STORAGE = STORAGES['staticfiles']['BACKEND']
 
-
-# Security
-
-# No inline scripts, no eval and no third-party scripts anywhere on the site.
-SECURE_CSP = {
-    'default-src': [CSP.SELF],
-    'script-src': [CSP.SELF],
-    'style-src': [CSP.SELF, 'https://fonts.googleapis.com'],
-    'font-src': [CSP.SELF, 'https://fonts.gstatic.com'],
-    'img-src': [CSP.SELF, 'data:', 'https://res.cloudinary.com'],
-    'connect-src': [CSP.SELF],
-    'object-src': [CSP.NONE],
-    'base-uri': [CSP.NONE],
-    'form-action': [CSP.SELF],
-    'frame-ancestors': [CSP.NONE],
-}
-
-SESSION_COOKIE_AGE = 60 * 60 * 12
-SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = True
-
-DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 100
-
-# Vercel and Render overwrite these headers at their edge. Anywhere else a
-# visitor could forge them, so the socket address is used instead.
-BEHIND_TRUSTED_PROXY = bool(os.getenv('VERCEL') or os.getenv('RENDER'))
-
+    # Production Security Settings (Active when DEBUG=False on Render)
 if not DEBUG:
+    # 1. Cookie Flags: Secure & HttpOnly
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_HTTPONLY = True  # Optional: omit if your JS reads csrftoken from document.cookie
+
+    # 2. Strict-Transport-Security (HSTS)
+    SECURE_HSTS_SECONDS = 31536000  # 1 year
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+
+    # 3. Ensure Django recognizes HTTPS behind Render's proxy
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True
+
+    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'

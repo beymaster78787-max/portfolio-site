@@ -1,27 +1,60 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Sign in to the portal</title>
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <script src="{% static 'js/theme.js' %}?v={{ asset_version }}"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ asset_version }}">
-  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v={{ asset_version }}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body class="login">
-  <main>
-    <h1>Sign in</h1>
-    {% if form.errors %}<p class="flash error" role="alert">That username and password do not match. Try again.</p>{% endif %}
-    <form method="post" class="fields">
-      {% csrf_token %}
-      <label>Username<input name="username" required autofocus autocomplete="username"></label>
-      <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-      <button class="btn">Sign in</button>
-    </form>
-    <p><a href="{% url 'portfolio:home' %}">Back to the site</a></p>
-  </main>
+<body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-sm space-y-5">
+    <div class="rounded-2xl border border-white/[0.08] bg-[#161920] p-8 space-y-6">
+      <h1 class="font-serif text-3xl font-normal text-[#F4F1EA]">Sign in</h1>
+
+      {% if form.errors %}
+        <div class="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+          Invalid username or password. Please try again.
+        </div>
+      {% endif %}
+
+      <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label for="id_username" class="mb-1.5 block text-xs text-[#8E929B]">Username</label>
+          <input id="id_username" type="text" name="username" required autofocus
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <div>
+          <label for="id_password" class="mb-1.5 block text-xs text-[#8E929B]">Password</label>
+          <input id="id_password" type="password" name="password" required
+                 class="w-full rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#E8AA42] focus:outline-none transition" />
+        </div>
+        <button type="submit"
+                class="mt-2 w-full rounded-lg bg-[#E8AA42] py-2.5 text-xs font-semibold text-[#111318] hover:brightness-105 transition">
+          Open dashboard
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-[#8E929B]">
+      <a href="{% url 'portfolio:home' %}" class="hover:text-[#F4F1EA] transition">← Back to portfolio</a>
+    </p>
+  </div>
 </body>
 </html>
