@@ -24,7 +24,7 @@
     <span id="intro-bar-fill" class="intro-bar-fill"></span>
   </div>
   <button type="button" onclick="skipIntro()"
-          class="mt-5 text-xs text-muted underline underline-offset-4 transition hover:text-ink">
+          class="tap mt-5 text-xs text-muted underline underline-offset-4 transition hover:text-ink">
     Skip intro
   </button>
 </div>
@@ -43,19 +43,19 @@
             <div class="flex items-center justify-between border-b border-line pb-2 text-xs">
               <div class="flex items-center gap-5" role="tablist" aria-label="First page view">
                 <button type="button" role="tab" data-hero-tab="photo" onclick="switchHeroTab('photo')"
-                        class="hero-tab font-medium text-ink border-b-[1.5px] border-accent pb-2 -mb-[9px] transition">
+                        class="tap hero-tab font-medium text-ink border-b-[1.5px] border-accent pb-2 -mb-[9px] transition">
                   Portrait
                 </button>
                 <button type="button" role="tab" data-hero-tab="work" onclick="switchHeroTab('work')"
-                        class="hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
+                        class="tap hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
                   Work
                 </button>
                 <button type="button" role="tab" data-hero-tab="note" onclick="switchHeroTab('note')"
-                        class="hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
+                        class="tap hero-tab text-muted hover:text-ink pb-2 -mb-[9px] border-b-[1.5px] border-transparent transition">
                   Say hi
                 </button>
               </div>
-              <span class="hidden sm:inline font-mono text-[10px] text-muted">1 · 2 · 3</span>
+              <span class="hidden sm:inline font-mono text-xs text-muted">1 · 2 · 3</span>
             </div>
 
             <!-- Panel 1: Tactile Editorial Portrait -->
@@ -82,7 +82,7 @@
                   <div class="space-y-4">
                     <div class="flex items-center justify-between text-xs text-muted">
                       <span>Recent work</span>
-                      <a href="{% url 'portfolio:projects' %}" class="underline underline-offset-4 hover:text-ink">Full archive →</a>
+                      <a href="{% url 'portfolio:projects' %}" class="tap underline underline-offset-4 hover:text-ink">Full archive →</a>
                     </div>
                     <div class="divide-y divide-line border-y border-line">
                       {% for project in featured_projects|slice:":3" %}
@@ -105,7 +105,7 @@
                       {% endfor %}
                     </div>
                   </div>
-                  <p class="pt-4 text-[11px] text-muted">Click any title to inspect stack and links.</p>
+                  <p class="pt-4 text-xs text-muted">Click any title to inspect stack and links.</p>
                 {% else %}
                   <div class="my-auto text-center space-y-2 py-12">
                     <p class="font-serif text-2xl text-ink">Projects coming soon</p>
@@ -122,7 +122,7 @@
                   <p class="font-serif text-2xl text-ink">Send a quick note</p>
                   {% if profile.email %}
                     <button type="button" onclick="copyEmail('{{ profile.email|escapejs }}')"
-                            class="text-xs text-muted underline underline-offset-4 hover:text-accent">
+                            class="tap text-xs text-muted underline underline-offset-4 hover:text-accent">
                       Copy email
                     </button>
                   {% endif %}
@@ -139,13 +139,13 @@
                   {% csrf_token %}
                   <input type="hidden" name="service_interest" value="Quick note from home banner" />
                   <input type="text" name="name" required placeholder="Your name"
-                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none" />
+                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none touch:min-h-11 touch:text-base" />
                   <input type="email" name="email" required placeholder="Your email"
-                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none" />
+                         class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none touch:min-h-11 touch:text-base" />
                   <textarea name="message" rows="3" required placeholder="What are you working on?"
-                            class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"></textarea>
+                            class="w-full border-b border-line bg-transparent py-2 text-xs text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none touch:min-h-11 touch:text-base"></textarea>
                   <button type="submit"
-                          class="w-full bg-accent-btn py-2.5 text-xs font-medium text-on-accent transition hover:opacity-90">
+                          class="tap w-full bg-accent-btn py-2.5 text-xs font-medium text-on-accent transition hover:opacity-90">
                     Send note
                   </button>
                 </form>
@@ -174,18 +174,18 @@
 
           <div class="flex flex-wrap items-center gap-4 pt-1">
             <a href="#work"
-               class="bg-accent-btn px-6 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
+               class="tap bg-accent-btn px-6 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
               See my work
             </a>
 
             {% if profile.resume %}
               <a href="{{ profile.resume.url }}" target="_blank" rel="noopener noreferrer"
-                 class="border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
+                 class="tap border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
                 Download resume ↓
               </a>
             {% else %}
               <button type="button" onclick="switchHeroTab('note')"
-                      class="border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
+                      class="tap border border-ink/25 px-6 py-3 text-xs font-medium text-ink transition hover:border-ink">
                 Write to me
               </button>
             {% endif %}
@@ -201,26 +201,26 @@
                           onmouseenter="showToolNote(this)"
                           onclick="showToolNote(this)"
                           data-note="{{ skill.name }} — {{ skill.display_description }}"
-                          class="tool-trigger border-b pb-0.5 transition {% if forloop.first %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+                          class="tap tap-line tool-trigger border-b pb-0.5 transition {% if forloop.first %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
                     {{ skill.name }}
                   </button>
                 {% endfor %}
               {% else %}
                 <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
                         data-note="Django — Accounts, PostgreSQL models, and clean private dashboards."
-                        class="tool-trigger border-b border-accent pb-0.5 font-medium text-ink transition">Django</button>
+                        class="tap tap-line tool-trigger border-b border-accent pb-0.5 font-medium text-ink transition">Django</button>
                 <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
                         data-note="Python — Server logic, API integrations, and automation scripts."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">Python</button>
+                        class="tap tap-line tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">Python</button>
                 <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
                         data-note="HTML & CSS — Semantic markup and responsive layouts that load fast."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">HTML &amp; CSS</button>
+                        class="tap tap-line tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">HTML &amp; CSS</button>
                 <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
                         data-note="JavaScript & HTMX — Snappy filtering, forms, and interactions without bloat."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">JavaScript</button>
+                        class="tap tap-line tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">JavaScript</button>
                 <button type="button" onmouseenter="showToolNote(this)" onclick="showToolNote(this)"
                         data-note="PostgreSQL — Structured, dependable relational data storage."
-                        class="tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">PostgreSQL</button>
+                        class="tap tap-line tool-trigger border-b border-transparent pb-0.5 text-muted hover:text-ink transition">PostgreSQL</button>
               {% endif %}
             </div>
             <p id="hero-tool-note" class="font-serif italic text-base text-muted min-h-[1.5rem]">
@@ -248,7 +248,7 @@
   <div class="border-t border-line/70">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5 text-xs text-muted sm:px-10">
       <span id="local-clock">India (IST)</span>
-      <a href="#about" class="inline-flex items-center gap-1.5 text-ink transition hover:text-accent">
+      <a href="#about" class="tap inline-flex items-center gap-1.5 text-ink transition hover:text-accent">
         <span>Read on</span>
         <span aria-hidden="true">↓</span>
       </a>
@@ -276,11 +276,11 @@
             <p class="mt-1.5 text-sm text-ink">{{ profile.location }}</p>
           {% else %}
             <div class="mt-1.5 flex items-center gap-2">
-              <a href="mailto:{{ profile.email }}" class="truncate text-sm text-ink transition hover:text-accent">
+              <a href="mailto:{{ profile.email }}" class="tap truncate text-sm text-ink transition hover:text-accent">
                 {{ profile.email }}
               </a>
               <button type="button" onclick="copyEmail('{{ profile.email|escapejs }}')"
-                      class="text-xs text-muted underline underline-offset-4 hover:text-accent">
+                      class="tap text-xs text-muted underline underline-offset-4 hover:text-accent">
                 copy
               </button>
             </div>
@@ -293,7 +293,7 @@
             <p class="mt-1.5 text-sm text-ink">{{ profile.education }}</p>
           {% elif profile.github_username %}
             <a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener noreferrer"
-               class="mt-1.5 inline-block text-sm text-ink transition hover:text-accent">
+               class="tap mt-1.5 inline-flex items-center text-sm text-ink transition hover:text-accent">
               @{{ profile.github_username }} ↗
             </a>
           {% else %}
@@ -357,7 +357,7 @@
   <div class="mx-auto max-w-6xl px-6 py-24 sm:px-10 space-y-14">
     <div class="flex flex-wrap items-baseline justify-between gap-4" data-reveal>
       <h2 class="font-serif text-4xl font-normal text-ink">Selected work</h2>
-      <a href="{% url 'portfolio:projects' %}" class="border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent">
+      <a href="{% url 'portfolio:projects' %}" class="tap tap-line border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent">
         All projects →
       </a>
     </div>
@@ -402,11 +402,11 @@
               <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-medium">
                 {% if project.live_url %}
                   <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live site ↗</a>
+                     class="tap tap-line border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live site ↗</a>
                 {% endif %}
                 {% if project.github_url %}
                   <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">Source ↗</a>
+                     class="tap tap-line border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">Source ↗</a>
                 {% endif %}
                 <button type="button"
                         onclick="openProjectModal(this)"
@@ -417,7 +417,7 @@
                         data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
                         data-live="{{ project.live_url }}"
                         data-github="{{ project.github_url }}"
-                        class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">
+                        class="tap tap-line border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">
                   Read notes
                 </button>
               </div>
@@ -564,19 +564,19 @@
         <div>
           <label for="home-name" class="block text-xs text-muted">Name</label>
           <input id="home-name" type="text" name="name" required placeholder="Your name"
-                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition" />
+                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition touch:min-h-11 touch:text-base" />
         </div>
         <div>
           <label for="home-email" class="block text-xs text-muted">Email</label>
           <input id="home-email" type="email" name="email" required placeholder="you@example.com"
-                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition" />
+                 class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition touch:min-h-11 touch:text-base" />
         </div>
       </div>
 
       <div>
         <label for="home-service" class="block text-xs text-muted">What do you need help with?</label>
         <select id="home-service" name="service_interest"
-                class="mt-1.5 w-full border-b border-line bg-bg py-2.5 text-sm text-ink focus:border-ink focus:outline-none transition">
+                class="mt-1.5 w-full border-b border-line bg-bg py-2.5 text-sm text-ink focus:border-ink focus:outline-none transition touch:min-h-11 touch:text-base">
           <option value="Not sure yet">Not sure yet</option>
           {% for service in services %}
             <option value="{{ service.title }}">{{ service.title }}</option>
@@ -587,11 +587,11 @@
       <div>
         <label for="home-msg" class="block text-xs text-muted">Message</label>
         <textarea id="home-msg" name="message" rows="3" required placeholder="A few lines about your project..."
-                  class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition"></textarea>
+                  class="mt-1.5 w-full border-b border-line bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/40 focus:border-ink focus:outline-none transition touch:min-h-11 touch:text-base"></textarea>
       </div>
 
       <button type="submit"
-              class="inline-flex items-center gap-2 bg-accent-btn px-7 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
+              class="tap inline-flex items-center gap-2 bg-accent-btn px-7 py-3 text-xs font-medium text-on-accent transition hover:opacity-90">
         <span>Send message</span>
         <span id="home-contact-spinner" class="htmx-indicator">Sending…</span>
       </button>

@@ -15,12 +15,12 @@
     <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-wrap gap-5 text-xs">
         <button type="button" data-filter-btn data-folder="all" onclick="selectFolderFilter(this, 'all')"
-                class="border-b pb-1.5 transition {% if selected_folder == 'all' %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+                class="tap tap-line border-b pb-1.5 transition {% if selected_folder == 'all' %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
           All work
         </button>
         {% for folder in folders %}
           <button type="button" data-filter-btn data-folder="{{ folder.slug }}" onclick="selectFolderFilter(this, '{{ folder.slug|escapejs }}')"
-                  class="border-b pb-1.5 transition {% if selected_folder == folder.slug %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+                  class="tap tap-line border-b pb-1.5 transition {% if selected_folder == folder.slug %}border-accent text-ink font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">
             {{ folder.name }}
           </button>
         {% endfor %}
@@ -36,7 +36,7 @@
         <input type="hidden" id="folder-input" name="folder" value="{{ selected_folder }}" />
         <input id="project-search" type="search" name="q" value="{{ search_query }}"
                placeholder="Filter by title or stack..."
-               class="w-full sm:w-56 border-b border-line bg-transparent py-1.5 text-xs text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none transition" />
+               class="w-full sm:w-56 border-b border-line bg-transparent py-1.5 text-xs text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none transition touch:min-h-11 touch:text-base" />
         <span id="projects-loading" class="htmx-indicator text-xs text-muted">…</span>
       </form>
     </div>

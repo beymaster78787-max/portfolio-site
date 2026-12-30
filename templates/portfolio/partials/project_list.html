@@ -44,11 +44,11 @@
               <div class="flex items-center gap-4">
                 {% if project.live_url %}
                   <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live ↗</a>
+                     class="tap tap-line border-b border-accent pb-0.5 text-ink transition hover:text-accent">Live ↗</a>
                 {% endif %}
                 {% if project.github_url %}
                   <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                     class="border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">GitHub ↗</a>
+                     class="tap tap-line border-b border-line pb-0.5 text-muted transition hover:border-ink hover:text-ink">GitHub ↗</a>
                 {% endif %}
               </div>
               <button type="button"
@@ -60,7 +60,7 @@
                       data-image="{% if project.image %}{{ project.image.url }}{% endif %}"
                       data-live="{{ project.live_url }}"
                       data-github="{{ project.github_url }}"
-                      class="text-xs text-muted transition hover:text-ink">
+                      class="tap text-xs text-muted transition hover:text-ink">
                 Read notes →
               </button>
             </div>

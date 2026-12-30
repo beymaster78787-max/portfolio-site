@@ -155,6 +155,12 @@ STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# The Vercel build doesn't run collectstatic, so WhiteNoise serves files
+# straight from the static folders (ours and the admin's).
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_MAX_AGE = 60 * 60 * 24
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

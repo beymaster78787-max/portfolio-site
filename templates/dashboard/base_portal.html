@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -7,32 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Newsreader"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            amber: {
-              300: '#F2C572',
-              400: '#E8AA42',
-              500: '#E8AA42',
-              600: '#D4942A',
-            },
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="{% static 'js/htmx.min.js' %}?v={{ asset_version }}"></script>
   <style>
     summary::-webkit-details-marker { display: none; }
   </style>
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v={{ asset_version }}">
 </head>
 <body class="bg-[#111318] text-[#F4F1EA] font-sans antialiased min-h-screen flex flex-col md:flex-row" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 

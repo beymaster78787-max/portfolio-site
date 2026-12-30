@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { --text-xs: 0.75rem; --text-xs-lh: 1rem; }
+
+  @media (max-width: 767px), (pointer: coarse) {
+    :root { --text-xs: 0.875rem; --text-xs-lh: 1.25rem; }
+  }
+}
+
+@layer components {
+  @media (max-width: 767px), (pointer: coarse) {
+    /* At least 44x44px for fingers; no effect with a mouse. */
+    .tap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    /* Links underlined with border-b: keep the line next to the text
+       instead of at the bottom of the taller box. */
+    .tap-line {
+      border-bottom-width: 0 !important;
+      text-decoration: underline 1px rgb(var(--ink));
+      text-underline-offset: 5px;
+    }
+    .tap-line.border-line { text-decoration-color: rgb(var(--line)); }
+    .tap-line.border-accent { text-decoration-color: rgb(var(--accent)); }
+    .tap-line.border-transparent { text-decoration-color: transparent; }
+  }
+}

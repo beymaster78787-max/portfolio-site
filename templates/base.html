@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -28,36 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN wired to theme tokens -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            bg: 'rgb(var(--bg) / <alpha-value>)',
-            'bg-alt': 'rgb(var(--bg-alt) / <alpha-value>)',
-            surface: 'rgb(var(--surface) / <alpha-value>)',
-            ink: 'rgb(var(--ink) / <alpha-value>)',
-            muted: 'rgb(var(--muted) / <alpha-value>)',
-            line: 'rgb(var(--line) / <alpha-value>)',
-            accent: 'rgb(var(--accent) / <alpha-value>)',
-            'accent-btn': 'rgb(var(--accent-btn) / <alpha-value>)',
-            'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
-          },
-          fontFamily: {
-            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-            sans: ['"Inter"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-
-  <!-- HTMX -->
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="{% static 'js/htmx.min.js' %}?v={{ asset_version }}"></script>
 
   <style>
     /* ---------- Honest Editorial Palette: Warm Cotton Paper & Graphite + Terracotta ---------- */
@@ -143,6 +114,8 @@
       .fade-up { animation: none; }
     }
   </style>
+  <!-- Compiled Tailwind (source in frontend/); after the inline styles so utilities win -->
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ asset_version }}">
 </head>
 <body class="bg-bg text-ink font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
   {% with active=request.resolver_match.url_name raw_brand=site_profile.motion_intro_name|default:"Hari" %}
@@ -154,50 +127,50 @@
 
   <!-- ============ Header ============ -->
   <header id="site-header" class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-bg/75 backdrop-blur-sm transition-colors duration-200">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
-      <a href="{% url 'portfolio:home' %}" class="font-serif text-2xl tracking-normal text-ink">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-2.5 sm:px-10 md:py-4">
+      <a href="{% url 'portfolio:home' %}" class="tap font-serif text-2xl tracking-normal text-ink">
         {% if raw_brand|slice:"-1:" == "." %}{{ raw_brand|slice:":-1" }}{% else %}{{ raw_brand }}{% endif %}<span class="text-accent">.</span>
       </a>
 
       <div class="flex items-center gap-7">
         <nav class="hidden items-center gap-7 text-[13px] md:flex">
           <a href="{% url 'portfolio:home' %}"
-             class="nav-link transition {% if active == 'home' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="tap nav-link transition {% if active == 'home' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Index
           </a>
           <a href="{% url 'portfolio:projects' %}"
-             class="nav-link transition {% if active == 'projects' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="tap nav-link transition {% if active == 'projects' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Projects
           </a>
           <a href="{% url 'portfolio:services' %}"
-             class="nav-link transition {% if active == 'services' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="tap nav-link transition {% if active == 'services' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Services
           </a>
           <a href="{% url 'portfolio:contact' %}"
-             class="nav-link transition {% if active == 'contact' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
+             class="tap nav-link transition {% if active == 'contact' %}is-active font-medium text-ink{% else %}text-muted hover:text-ink{% endif %}">
             Contact
           </a>
         </nav>
 
         <button id="theme-toggle" type="button" aria-label="Switch theme"
-                class="border-b border-line pb-0.5 text-xs text-muted transition hover:border-ink hover:text-ink">
+                class="tap tap-line border-b border-line pb-0.5 text-xs text-muted transition hover:border-ink hover:text-ink">
           <span class="hidden dark:inline">Paper mode</span>
           <span class="inline dark:hidden">Night mode</span>
         </button>
 
         <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false"
-                class="inline-flex h-8 w-8 items-center justify-center border border-line text-ink md:hidden">
+                class="tap inline-flex h-11 w-11 items-center justify-center border border-line text-ink md:hidden">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
         </button>
       </div>
     </div>
 
     <nav id="mobile-menu" class="hidden border-t border-line bg-bg px-6 py-4 sm:px-10 md:hidden">
-      <div class="flex flex-col gap-3 text-sm">
-        <a href="{% url 'portfolio:home' %}" class="py-1 {% if active == 'home' %}font-medium text-accent{% else %}text-muted{% endif %}">Index</a>
-        <a href="{% url 'portfolio:projects' %}" class="py-1 {% if active == 'projects' %}font-medium text-accent{% else %}text-muted{% endif %}">Projects</a>
-        <a href="{% url 'portfolio:services' %}" class="py-1 {% if active == 'services' %}font-medium text-accent{% else %}text-muted{% endif %}">Services</a>
-        <a href="{% url 'portfolio:contact' %}" class="py-1 {% if active == 'contact' %}font-medium text-accent{% else %}text-muted{% endif %}">Contact</a>
+      <div class="flex flex-col text-base">
+        <a href="{% url 'portfolio:home' %}" class="tap justify-start {% if active == 'home' %}font-medium text-accent{% else %}text-muted{% endif %}">Index</a>
+        <a href="{% url 'portfolio:projects' %}" class="tap justify-start {% if active == 'projects' %}font-medium text-accent{% else %}text-muted{% endif %}">Projects</a>
+        <a href="{% url 'portfolio:services' %}" class="tap justify-start {% if active == 'services' %}font-medium text-accent{% else %}text-muted{% endif %}">Services</a>
+        <a href="{% url 'portfolio:contact' %}" class="tap justify-start {% if active == 'contact' %}font-medium text-accent{% else %}text-muted{% endif %}">Contact</a>
       </div>
     </nav>
   </header>
@@ -209,12 +182,12 @@
 
   <!-- ============ Footer ============ -->
   <footer class="border-t border-line bg-bg">
-    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-10 sm:flex-row sm:items-center sm:px-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 pb-24 pt-10 sm:flex-row sm:items-center sm:px-10 md:pb-10">
       <div class="flex items-center gap-4">
         <p class="font-serif italic text-xl text-ink">Thanks for stopping by.</p>
         {% if active == 'home' %}
           <button type="button" onclick="if (window.replayIntro) window.replayIntro();"
-                  class="text-xs text-muted underline decoration-dotted underline-offset-4 transition hover:text-ink">
+                  class="tap text-xs text-muted underline decoration-dotted underline-offset-4 transition hover:text-ink">
             Replay intro
           </button>
         {% endif %}
@@ -222,19 +195,19 @@
 
       <div class="flex flex-wrap items-center gap-3 text-xs text-muted">
         {% if site_profile and site_profile.email %}
-          <a href="mailto:{{ site_profile.email }}" class="transition hover:text-ink">{{ site_profile.email }}</a>
+          <a href="mailto:{{ site_profile.email }}" class="tap transition hover:text-ink">{{ site_profile.email }}</a>
           <button type="button" onclick="copyEmail('{{ site_profile.email|escapejs }}')"
-                  class="underline decoration-line underline-offset-4 transition hover:text-accent">
+                  class="tap underline decoration-line underline-offset-4 transition hover:text-accent">
             copy
           </button>
         {% endif %}
         {% if site_profile and site_profile.github_username %}
           <span aria-hidden="true">/</span>
-          <a href="https://github.com/{{ site_profile.github_username }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">GitHub ↗</a>
+          <a href="https://github.com/{{ site_profile.github_username }}" target="_blank" rel="noopener noreferrer" class="tap transition hover:text-ink">GitHub ↗</a>
         {% endif %}
         {% if site_profile and site_profile.linkedin_url and '127.0.0.1' not in site_profile.linkedin_url and 'localhost' not in site_profile.linkedin_url %}
           <span aria-hidden="true">/</span>
-          <a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink">LinkedIn ↗</a>
+          <a href="{{ site_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="tap transition hover:text-ink">LinkedIn ↗</a>
         {% endif %}
       </div>
     </div>
@@ -252,7 +225,7 @@
             <h3 id="pm-title" class="mt-0.5 font-serif text-3xl font-normal text-ink"></h3>
           </div>
           <button type="button" onclick="closeProjectModal()" aria-label="Close modal"
-                  class="border border-line px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">
+                  class="tap border border-line px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">
             Close
           </button>
         </div>
@@ -271,20 +244,20 @@
 
   <!-- ============ Floating Ask AI Button & Drawer ============ -->
   <button id="ask-ai-btn" type="button" onclick="toggleAiDrawer()"
-          class="fixed bottom-5 right-5 z-40 border border-ink bg-ink px-4 py-2.5 text-xs font-medium text-bg shadow-md transition hover:bg-accent-btn hover:border-accent-btn hover:text-on-accent">
+          class="tap fixed bottom-5 right-5 z-40 border border-ink bg-ink px-4 py-2.5 text-xs font-medium text-bg shadow-md transition hover:bg-accent-btn hover:border-accent-btn hover:text-on-accent">
     Ask a question
   </button>
 
-  <div id="ai-drawer" class="fixed bottom-16 right-4 z-50 hidden w-[calc(100vw-2rem)] flex-col overflow-hidden border border-line bg-surface shadow-2xl sm:right-5 sm:w-96 fade-up">
+  <div id="ai-drawer" class="fixed bottom-[4.5rem] right-4 z-50 hidden w-[calc(100vw-2rem)] flex-col overflow-hidden border border-line bg-surface shadow-2xl sm:right-5 sm:w-96 fade-up">
     <div class="flex items-center justify-between border-b border-line bg-bg-alt/50 px-4 py-3">
       <div>
         <p class="font-serif text-lg leading-none text-ink">Quick Q&amp;A</p>
-        <p class="mt-1 text-[11px] text-muted">Answers from my projects &amp; bio</p>
+        <p class="mt-1 text-xs text-muted">Answers from my projects &amp; bio</p>
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="resetAiChat()" class="text-[11px] text-muted transition hover:text-ink">Reset</button>
+        <button type="button" onclick="resetAiChat()" class="tap text-xs text-muted transition hover:text-ink">Reset</button>
         <button type="button" onclick="toggleAiDrawer(false)" aria-label="Close chat"
-                class="text-xs text-muted transition hover:text-ink">Close</button>
+                class="tap text-xs text-muted transition hover:text-ink">Close</button>
       </div>
     </div>
 
@@ -294,15 +267,15 @@
       </div>
       <div id="ai-starters" class="flex flex-wrap gap-1.5 pt-1">
         <button type="button" onclick="askQuickQuestion('What stack do you usually build with?')"
-                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">What stack do you use?</button>
+                class="tap border border-line bg-bg px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">What stack do you use?</button>
         <button type="button" onclick="askQuickQuestion('What kind of websites can you build?')"
-                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">What do you build?</button>
+                class="tap border border-line bg-bg px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">What do you build?</button>
         <button type="button" onclick="askQuickQuestion('Are you taking freelance work right now?')"
-                class="border border-line bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-ink hover:text-ink">Are you available?</button>
+                class="tap border border-line bg-bg px-2.5 py-1 text-xs text-muted transition hover:border-ink hover:text-ink">Are you available?</button>
       </div>
     </div>
 
-    <div id="ai-loading" class="htmx-indicator items-center gap-2 border-t border-line/60 px-4 py-2 text-[11px] text-muted">
+    <div id="ai-loading" class="htmx-indicator items-center gap-2 border-t border-line/60 px-4 py-2 text-xs text-muted">
       <span>Typing…</span>
     </div>
 
@@ -316,8 +289,8 @@
           class="flex items-center gap-2 border-t border-line p-3 bg-surface">
       {% csrf_token %}
       <input id="ai-input" type="text" name="message" required placeholder="Write a question..."
-             class="flex-1 border border-line bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none" />
-      <button type="submit" class="bg-accent-btn px-3.5 py-2 text-xs font-medium text-on-accent transition hover:opacity-90">
+             class="flex-1 border border-line bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none touch:min-h-11 touch:text-base" />
+      <button type="submit" class="tap bg-accent-btn px-3.5 py-2 text-xs font-medium text-on-accent transition hover:opacity-90">
         Ask
       </button>
     </form>
@@ -439,7 +412,7 @@
         a1.href = d.live;
         a1.target = '_blank';
         a1.rel = 'noopener noreferrer';
-        a1.className = 'bg-accent-btn px-4 py-2 text-xs font-medium text-on-accent transition hover:opacity-90';
+        a1.className = 'tap bg-accent-btn px-4 py-2 text-xs font-medium text-on-accent transition hover:opacity-90';
         a1.textContent = 'Open live site ↗';
         linksBox.appendChild(a1);
       }
@@ -448,7 +421,7 @@
         a2.href = d.github;
         a2.target = '_blank';
         a2.rel = 'noopener noreferrer';
-        a2.className = 'border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:text-accent hover:border-accent';
+        a2.className = 'tap tap-line border-b border-ink pb-0.5 text-xs font-medium text-ink transition hover:text-accent hover:border-accent';
         a2.textContent = 'Source on GitHub ↗';
         linksBox.appendChild(a2);
       }

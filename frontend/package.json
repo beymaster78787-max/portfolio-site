@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-frontend",
+  "private": true,
+  "description": "Builds the compiled CSS and vendored JS in ../static. Run `npm run build` after changing classes in templates.",
+  "scripts": {
+    "build:site": "tailwindcss -c site.config.js -i site.css -o ../static/css/site.css --minify",
+    "build:portal": "tailwindcss -c portal.config.js -i portal.css -o ../static/css/portal.css --minify",
+    "build:js": "node -e \"require('fs').copyFileSync('node_modules/htmx.org/dist/htmx.min.js','../static/js/htmx.min.js')\"",
+    "build": "npm run build:site && npm run build:portal && npm run build:js"
+  },
+  "devDependencies": {
+    "htmx.org": "2.0.4",
+    "tailwindcss": "3.4.17"
+  }
+}

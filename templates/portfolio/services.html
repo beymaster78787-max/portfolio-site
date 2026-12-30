@@ -44,7 +44,7 @@
           </div>
 
           <a href="{% url 'portfolio:contact' %}?service={{ service.title|urlencode }}"
-             class="block py-3 text-center text-xs font-medium transition {% if is_rec == 'recommended' or services|length >= 3 and forloop.counter == 2 %}bg-accent-btn text-on-accent hover:opacity-90{% else %}border border-ink/25 text-ink hover:border-ink{% endif %}">
+             class="tap block py-3 text-center text-xs font-medium transition {% if is_rec == 'recommended' or services|length >= 3 and forloop.counter == 2 %}bg-accent-btn text-on-accent hover:opacity-90{% else %}border border-ink/25 text-ink hover:border-ink{% endif %}">
             Ask about {{ service.title }}
           </a>
         </div>
@@ -68,7 +68,7 @@
 
     <div class="divide-y divide-line border-y border-line md:col-span-8">
       <details class="group py-5" open>
-        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 text-sm sm:text-base font-medium text-ink transition hover:text-accent">
+        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 touch:min-h-11 touch:items-center text-sm sm:text-base font-medium text-ink transition hover:text-accent">
           <span>How long does a project usually take?</span>
           <span class="text-sm text-muted"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span>
         </summary>
@@ -78,7 +78,7 @@
       </details>
 
       <details class="group py-5">
-        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 text-sm sm:text-base font-medium text-ink transition hover:text-accent">
+        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 touch:min-h-11 touch:items-center text-sm sm:text-base font-medium text-ink transition hover:text-accent">
           <span>How many revisions are included?</span>
           <span class="text-sm text-muted"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span>
         </summary>
@@ -88,7 +88,7 @@
       </details>
 
       <details class="group py-5">
-        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 text-sm sm:text-base font-medium text-ink transition hover:text-accent">
+        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 touch:min-h-11 touch:items-center text-sm sm:text-base font-medium text-ink transition hover:text-accent">
           <span>Can I update text and photos myself afterward?</span>
           <span class="text-sm text-muted"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span>
         </summary>
@@ -98,7 +98,7 @@
       </details>
 
       <details class="group py-5">
-        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 text-sm sm:text-base font-medium text-ink transition hover:text-accent">
+        <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 touch:min-h-11 touch:items-center text-sm sm:text-base font-medium text-ink transition hover:text-accent">
           <span>How do we start?</span>
           <span class="text-sm text-muted"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span>
         </summary>

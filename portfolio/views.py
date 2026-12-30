@@ -11,10 +11,10 @@ from django.shortcuts import redirect, render
 from django.utils.html import escape
 from google import genai
 
+from .context_processors import get_site_profile
 from .models import (
     ChatbotRule,
     ContactInquiry,
-    Profile,
     Project,
     ProjectFolder,
     Service,
@@ -23,11 +23,10 @@ from .models import (
 
 
 def home_view(request):
-    profile = Profile.objects.filter(is_visible=True).first()
+    profile = get_site_profile(request)
     skills = Skill.objects.filter(is_visible=True)
-    featured_projects = Project.objects.filter(is_visible=True, is_featured=True)
-    if not featured_projects.exists():
-        featured_projects = Project.objects.filter(is_visible=True)[:3]
+    visible_projects = Project.objects.filter(is_visible=True).select_related('folder')
+    featured_projects = list(visible_projects.filter(is_featured=True)) or list(visible_projects[:3])
     services = Service.objects.filter(is_visible=True)
 
     context = {
@@ -40,7 +39,7 @@ def home_view(request):
 
 
 def github_activity_view(request):
-    profile = Profile.objects.filter(is_visible=True).first()
+    profile = get_site_profile(request)
     today = datetime.now(timezone.utc).date()
     default_days = [
         {'date': (today - timedelta(days=(83 - i))).strftime('%b %d'), 'count': 0}
@@ -219,7 +218,7 @@ def ask_ai_view(request):
             '<div class="text-xs text-red-400">Please type a question first.</div>'
         )
 
-    profile = Profile.objects.filter(is_visible=True).first()
+    profile = get_site_profile(request)
     skills = Skill.objects.filter(is_visible=True)
     services = Service.objects.filter(is_visible=True)
     projects = Project.objects.filter(is_visible=True)
